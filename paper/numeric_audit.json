@@ -1,0 +1,40 @@
+{
+  "scope": "Archived summary records; no independent fit or full raw trace verification",
+  "classification": {
+    "environments": 2000,
+    "methods": 13,
+    "mean_static_regret": 0.004166501573598882,
+    "mean_tmr_regret": 0.0022298576576457157,
+    "relative_reduction_percent": 46.48129568040363,
+    "harm": 181,
+    "improve": 373,
+    "tie": 1446,
+    "friedman_statistic": 296.63103364212543,
+    "friedman_p": 2.392931817735839e-56,
+    "holm_p_static": 2.4811313336395006e-10,
+    "rank_biserial": 0.8239289446185998
+  },
+  "airguard": {
+    "complete_settings": 1368,
+    "setting_method_records": 23256,
+    "panel_method_rows": 714,
+    "panels": 42,
+    "natural_temporal_1h_static_mae": 15.378780738088771,
+    "natural_temporal_1h_tmr_mae": 15.52889176078486,
+    "max_tmr_gain_pct": 22.235357657571253,
+    "wins_vs_static_by_horizon": {
+      "tmr": {
+        "1": 10,
+        "6": 9,
+        "24": 0
+      },
+      "tmr_margin": {
+        "1": 12,
+        "6": 10,
+        "24": 0
+      }
+    },
+    "hindsight_best_fixed_wins_vs_tmr": 41,
+    "matched_panel_mae_columns_reconciled": 7
+  }
+}

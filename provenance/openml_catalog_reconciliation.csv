@@ -1,0 +1,7 @@
+dataset,openml_id,catalog_version_verified_2026_12_22,public_catalog_url,executed_snapshot_sha256,execution_byte_identity_status
+credit-g,31,1,https://www.openml.org/d/31,,UNRECOVERED
+diabetes,37,1,https://www.openml.org/d/37,,UNRECOVERED
+spambase,44,1,https://www.openml.org/d/44,,UNRECOVERED
+banknote-authentication,1462,1,https://www.openml.org/d/1462,,UNRECOVERED
+blood-transfusion-service-center,1464,1,https://www.openml.org/d/1464,,UNRECOVERED
+kc1,1067,1,https://www.openml.org/d/1067,,UNRECOVERED

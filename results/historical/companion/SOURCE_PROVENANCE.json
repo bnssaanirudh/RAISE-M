@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "notebooks/BATCH_1/RAISE_M_NB01R_CAUSAL_REPRO_AUDIT.ipynb": "390eeceae9aa74d462e1daff57b50d0a9f49f2150d6b5e01bf985cf9631a9eae",
+    "notebooks/BATCH_1/RAISE_M_NB08_PROTOCOL_LEAKAGE_ACTIONS.ipynb": "340cd6b42ac6a3145282204b6fe0a73e44c647fa1589384ec174317b18d22e71",
+    "notebooks/BATCH_1/RAISE_M_NB11_HIERARCHICAL_STATS_REVIEW.ipynb": "98726421369c7da37cee891cb5d76e31052ffdd6d84c8af8d35cb7f16b4d06ce",
+    "notebooks/BATCH_2/RAISE_M_NB02R_MULTICLASS_REGRESSION_VALIDATION.ipynb": "bc2ab552363f81f40214bdcb67978f1e0a70f05b2308acb6d6ea531a13e2cd9a",
+    "notebooks/BATCH_2/RAISE_M_NB05R_REAL_TEMPORAL_SITE_SHIFT.ipynb": "ee3046e5e84ca0fdb3c08557b7c32642e83f99ca12c14264fb1bb1f8b6c3ce9e",
+    "notebooks/BATCH_2/RAISE_M_NB06R_MULTI_DATASET_COST_BUDGET.ipynb": "2f191cc3a6f7dfb587616a05360aff9aca3aa6837e52dd95199b22fcca9e6dba",
+    "notebooks/BATCH_2/RAISE_M_NB09_MATCHED_SEVEN_ACTION_COMPARISON.ipynb": "41c12e104b6e644d5ea8fa63fa22e50c469136e9f3c3b0cc0e1120669986d22c",
+    "notebooks/BATCH_3/RAISE_M_NB04R_FAILURE_BOUNDARY.ipynb": "918008ca6563b542a69dba7c173305ce72ca97c2c976f6ac19743656f7fb7cf5",
+    "notebooks/BATCH_3/RAISE_M_NB07R_FINAL_EVIDENCE_LOCK.ipynb": "6162fc731c4e209493a11a5d2ae87b3ed042d2bd4d91ca9429a72730a703dfb0",
+    "notebooks/BATCH_3/RAISE_M_NB10_FAIR_EXTERNAL_COMPARATORS.ipynb": "6e67acd4d556d7a87322e791ea52fb8e50ee341495db4f940b9ac20ce679b24f",
+    "notebooks/BATCH_3/RAISE_M_NB12_PUBLIC_RELEASE_AND_PAPER_EXPORT.ipynb": "3166e8bbbba25b5e7fd7916051e4a7e3d847d04a4ada43e37cac40d930170365"
+  },
+  "provenance": {
+    "source_archive": "RAISE_M_PAPER_MODE_V3_1_DRIVE_RESUME_FIX_2026-10-24.zip",
+    "NB09": "RAISE_M_NB09_V3_1_DRIVE_RESUME_FIXED.ipynb",
+    "NB11": "RAISE_M_NB11_V3_2_FROZEN_PRIMARY_VERIFIED.ipynb",
+    "NB12": "Prior V3.1 source snapshot. Active NB12 is the patched V3.2 notebook outside source archive.",
+    "note": "Preserved sources from historical distribution; not new experimental outputs."
+  }
+}

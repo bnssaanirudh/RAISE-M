@@ -1,0 +1,15 @@
+{
+  "counts": {
+    "failed_pairs": 0,
+    "loaded_sites": 4,
+    "successful_pairs": 12
+  },
+  "extra": {},
+  "notebook": "NB05R",
+  "status": "PASS_OBSERVED_SITE_SHIFT_WITH_CONFOUNDING",
+  "timestamp_utc": "2026-10-23T18:07:15.677935+00:00",
+  "warnings": [
+    "Natural site differences include covariate, label and care-setting shift; no causal attribution to missingness or a policy intervention.",
+    "Use source/target mask union with partial source references; this is an explicitly modified estimand."
+  ]
+}

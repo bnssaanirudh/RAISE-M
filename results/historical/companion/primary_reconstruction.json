@@ -1,0 +1,24 @@
+{
+  "coverage_check_pass": true,
+  "expected_envs": 2000,
+  "expected_statistic": 296.63103364212543,
+  "explanation": "13-method block Friedman independently recomputed including original fingerprint LODO baseline; no October records mixed.",
+  "file": "/content/RAISE_M_Q1_3_Batches/inputs/frozen_primary/all_results_confirmatory.csv",
+  "fingerprint_file": "/content/RAISE_M_Q1_3_Batches/inputs/frozen_primary/fingerprint_knn_results.csv",
+  "fingerprint_sha256": "8a64c460ffa183b9a200bf07875c665c49f0b12fc6d96c83d4d873f567f6af9a",
+  "fingerprint_shape": [
+    2000,
+    12
+  ],
+  "historical_scope": "Frozen September primary; not October supplementary protocol",
+  "required_files": [
+    "all_results_confirmatory.csv",
+    "fingerprint_knn_results.csv"
+  ],
+  "sha256": "e1e42693115bf630f739c13fc48dec6a995c3d9ca5002abb5a62ffa04e67cf4a",
+  "shape": [
+    42000,
+    84
+  ],
+  "status": "PASS_FROZEN_RECOMPUTED"
+}

@@ -1,0 +1,35 @@
+{
+  "classification_environments": 2000,
+  "per_dataset": {
+    "adult": 200,
+    "blood_transfusion": 200,
+    "breast_cancer": 200,
+    "credit_g": 200,
+    "diabetes": 200,
+    "digits_binary": 200,
+    "electricity": 200,
+    "phoneme": 200,
+    "spambase": 200,
+    "wine_binary": 200
+  },
+  "ranges": {
+    "n_train": {
+      "min": 74,
+      "max": 20739
+    },
+    "n_cal": {
+      "min": 41,
+      "max": 11168
+    },
+    "n_target": {
+      "min": 43,
+      "max": 13776
+    },
+    "target_missing_rate": {
+      "min": 0.0755102040816326,
+      "max": 0.5570776255707763
+    }
+  },
+  "airguard_panels": 42,
+  "airguard_hindsight_best_fixed_beats_tmr": 41
+}

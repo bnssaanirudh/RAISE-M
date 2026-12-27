@@ -1,0 +1,37 @@
+{
+  "results/summary/transfer_margin_rows.csv": {
+    "gzip": "results/summary/transfer_margin_rows.csv.gz",
+    "sha256": "8a06ed15e43f995ac340066f5f40ff18a46e525249722c55533018dd0f249c8f",
+    "bytes": 2013885
+  },
+  "results/summary/airguard_primary_daily_recomputed.csv": {
+    "gzip": "results/summary/airguard_primary_daily_recomputed.csv.gz",
+    "sha256": "f94c0d3c68559486285b30baae325c2dedaab631efe2566e06cad6ecd07a17da",
+    "bytes": 1989129
+  },
+  "results/summary/finite_support_replication_rows.csv": {
+    "gzip": "results/summary/finite_support_replication_rows.csv.gz",
+    "sha256": "6334efb0294645f71aae1f2d507971c39e6c4c4a77ce6edd48e069d06cb4abfb",
+    "bytes": 419776
+  },
+  "results/historical/v5_theory_simulation.csv": {
+    "gzip": "results/historical/v5_theory_simulation.csv.gz",
+    "sha256": "f15dcd27d132a454b74ae6ea51920586c938243966eef8076f34e8ed9fd75be0",
+    "bytes": 553948
+  },
+  "results/historical/companion/selector_action_level_600.csv": {
+    "gzip": "results/historical/companion/selector_action_level_600.csv.gz",
+    "sha256": "7783203cb67dbdd5c33d488ddeacfc26884913ce3bbf595794620e8fb360edb5",
+    "bytes": 3147426
+  },
+  "results/historical/companion/selector_600.csv": {
+    "gzip": "results/historical/companion/selector_600.csv.gz",
+    "sha256": "6d952db2834ad77be314b08bffead9706f68cce9e49a6fc97179ee297986131a",
+    "bytes": 596289
+  },
+  "paper/evidence/resume_shard_metrics.csv": {
+    "gzip": "paper/evidence/resume_shard_metrics.csv.gz",
+    "sha256": "4b710b605d82b2986f97bd6287ee77c66494a685f828cd255a8dee9ce4abd50b",
+    "bytes": 3644940
+  }
+}

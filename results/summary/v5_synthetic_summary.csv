@@ -1,0 +1,5 @@
+,population_max_error,population_max_error,population_max_error,population_regret,population_regret,population_regret,finite_max_error,finite_max_error,finite_max_error,finite_regret,finite_regret,finite_regret
+,mean,median,max,mean,median,max,mean,median,max,mean,median,max
+method,,,,,,,,,,,,
+conditional,3.340948916696073e-17,2.775557561562892e-17,1.1102230246251563e-16,0.0,0.0,0.0,0.02241344877196968,0.02015731521557415,0.0911256125612561,0.0009527777777777746,0.0,0.1049999999999999
+unconditional,0.0853222222222222,0.0524999999999999,0.245,0.0399074074074074,0.0,0.21,0.09638581684075995,0.0722378933437898,0.3183266346436624,0.04071296296296295,0.0,0.28

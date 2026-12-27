@@ -1,0 +1,86 @@
+{
+  "runtime": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "threads": 2,
+    "packages": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.16.3",
+      "matplotlib": "3.10.0",
+      "torch": "2.14.1+cu130",
+      "lightgbm": "4.6.0",
+      "xgboost": "3.4.1",
+      "catboost": null
+    },
+    "neural_device": "Tesla T4"
+  },
+  "code_version": "airguard-v2.0-paper-max-2026-12-23",
+  "profile": "paper",
+  "settings": {
+    "horizons": [
+      1,
+      6,
+      24
+    ],
+    "decision_hours": 24,
+    "replay_n": 128,
+    "train_cap": 60000,
+    "ref_cap": 12000,
+    "iters": 150,
+    "scenarios": [
+      "natural",
+      "single24",
+      "joint72",
+      "extended168",
+      "blackout24",
+      "mcar20",
+      "mcar40"
+    ],
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "months": 12,
+    "geo_folds": 3
+  },
+  "margin": 1.0,
+  "input_delay": 1,
+  "mask_lookback": 24,
+  "min_ref": 100,
+  "min_labels": 12,
+  "abstain_missing": 0.85,
+  "use_torch": true,
+  "use_extended_boosters": false,
+  "run_beijing": true,
+  "run_epa": true,
+  "run_india": false,
+  "mask_bins": [
+    0.0,
+    0.1,
+    0.3,
+    0.6,
+    1.01
+  ],
+  "min_stratum": 50,
+  "allow_partial": false,
+  "epayears": [
+    2023,
+    2024
+  ],
+  "epacounties": [
+    "037",
+    "059",
+    "065",
+    "071"
+  ],
+  "india_dates": [
+    "2023-01-01",
+    "2025-01-01"
+  ],
+  "sklearn": "1.6.1",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3"
+}

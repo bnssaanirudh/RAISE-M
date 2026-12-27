@@ -1,0 +1,1 @@
+The compiled PDF and manuscript source are the final 26 December 2026 archived version, unchanged. Both authors subsequently confirmed manuscript approval on 27 December 2026. Remaining declarations and dataset/software licensing must be finalized before submission. See the repository root README for audit commands and data access scope.

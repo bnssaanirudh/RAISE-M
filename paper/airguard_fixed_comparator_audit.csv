@@ -1,0 +1,17 @@
+method,wins_vs_static,ties_vs_static,losses_vs_static,wins_vs_tmr,wins_vs_static_1h,wins_vs_static_6h,wins_vs_static_24h,gain_ge_1_pct
+clean_replay,13,0,29,6,7,6,0,9
+fixed_climatology,0,0,42,3,0,0,0,0
+fixed_mask_mlp,21,7,14,27,7,7,7,12
+fixed_median_hgb,12,0,30,18,4,8,0,9
+fixed_median_ridge,2,0,40,6,0,0,2,0
+fixed_native_hgb,4,14,24,18,2,2,0,3
+fixed_persistence,7,0,35,0,4,3,0,7
+fixed_robust_hgb,19,0,23,26,9,8,2,15
+marginal_replay,16,0,26,17,9,7,0,15
+mask_strata,21,7,14,28,6,10,5,10
+mask_threshold,20,0,22,27,11,8,1,15
+source_replay,13,0,29,3,7,6,0,9
+static,0,42,0,23,0,0,0,0
+tmr,19,0,23,0,10,9,0,15
+tmr_hysteresis,21,0,21,34,11,10,0,15
+tmr_margin,22,0,20,26,12,10,0,15

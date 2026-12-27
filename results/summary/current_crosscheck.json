@@ -1,0 +1,19 @@
+{
+  "frozen_method_summary.csv": "PASS",
+  "frozen_block_inference.csv": "PASS",
+  "frozen_dataset_deltas.csv": "PASS",
+  "q1_method_summary.csv": "PASS",
+  "q1_predictors.csv": "PASS",
+  "q1_dataset_deltas.csv": "PASS",
+  "paired_sensitivity.csv": "PASS",
+  "v4_partial_family_regret.csv": "PASS",
+  "v4_partial_method_summary.csv": "PASS",
+  "v5_synthetic_summary.csv": "PASS",
+  "recovery_v4": "PASS: 540 non-MNAR / 675 generated main-grid environments",
+  "recovery_v5": "PASS: 1296 non-MNAR / 1620 generated main-grid environments",
+  "frozen_primary": "PASS: 2000/13 selectors, 100 blocks, Holm-adjusted contrast",
+  "margin": "PASS: verified archived counts and new station results",
+  "recovery_hashes": "PASS: 2535 verified canonical decisions across distinct studies",
+  "authorship": "First and corresponding: Badampudi Agasthya Anirudh; second: Duddu Satya Sai Vishnuvardhan; author approval pending",
+  "reference_recheck": "Six KAIS citations confirmed on publisher pages; added repository references and implementation citation; no uncited preprint"
+}

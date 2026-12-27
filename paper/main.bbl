@@ -1,0 +1,279 @@
+\begin{thebibliography}{44}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{\url{https://doi.org/#1}}
+\providecommand{\eprint}[2][]{\url{#2}}
+ \bibcommenthead
+
+\bibitem[{Assis and Souza(2025)}]{assis2025kais}
+Assis DN, Souza VMA (2025) {ADWIN-U}: adaptive windowing for unsupervised drift
+  detection on data streams. Knowledge and Information Systems 67:10005--10034.
+  \doi{10.1007/s10115-025-02523-1}
+
+\bibitem[{Azizi et~al(2026)Azizi, Bodik, Heiss, and Yu}]{azizi2026clear}
+Azizi I, Bodik J, Heiss J, et~al (2026) {CLEAR}: Calibrated learning for
+  epistemic and aleatoric risk. In: International Conference on Learning
+  Representations,
+  \urlprefix\url{https://proceedings.iclr.cc/paper_files/paper/2026/hash/fff035a88e93fff416f66f8a52dd9067-Abstract-Conference.html}
+
+\bibitem[{Bertsimas et~al(2024)Bertsimas, Delarue, and
+  Pauphilet}]{bertsimas2024simple}
+Bertsimas D, Delarue A, Pauphilet J (2024) Simple imputation rules for
+  prediction with missing data: Theoretical guarantees vs. empirical
+  performance. Transactions on Machine Learning Research
+  \urlprefix\url{https://openreview.net/pdf?id=IKH5ziX9dk}
+
+\bibitem[{Bertsimas et~al(2025)Bertsimas, Delarue, and
+  Pauphilet}]{bertsimas2025adaptive}
+Bertsimas D, Delarue A, Pauphilet J (2025) Adaptive optimization for prediction
+  with missing data. Machine Learning 114:124. \doi{10.1007/s10994-025-06757-6}
+
+\bibitem[{Brier(1950)}]{brier1950verification}
+Brier GW (1950) Verification of forecasts expressed in terms of probability.
+  Monthly Weather Review 78(1):1--3.
+  \urlprefix\url{https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml}
+
+\bibitem[{van Buuren and Groothuis-Oudshoorn(2011)}]{vanbuuren2011mice}
+van Buuren S, Groothuis-Oudshoorn K (2011) mice: Multivariate imputation by
+  chained equations in r. Journal of Statistical Software 45(3):1--67.
+  \doi{10.18637/jss.v045.i03}
+
+\bibitem[{Chen(2017)}]{chen2017beijing}
+Chen S (2017) Beijing multi-site air quality [dataset]. UCI Machine Learning
+  Repository, \doi{10.24432/C5RK5G},
+  \urlprefix\url{https://archive.ics.uci.edu/dataset/501}
+
+\bibitem[{Dem{\v{s}}ar(2006)}]{demsar2006statistical}
+Dem{\v{s}}ar J (2006) Statistical comparisons of classifiers over multiple data
+  sets. Journal of Machine Learning Research 7:1--30.
+  \urlprefix\url{https://jmlr.org/papers/v7/demsar06a.html}
+
+\bibitem[{Gardner et~al(2023)Gardner, Popovi{\'c}, and
+  Schmidt}]{gardner2023tableshift}
+Gardner J, Popovi{\'c} Z, Schmidt L (2023) Benchmarking distribution shift in
+  tabular data with {TableShift}. In: Advances in Neural Information Processing
+  Systems,
+  \urlprefix\url{https://proceedings.neurips.cc/paper_files/paper/2023/hash/a76a757ed479a1e6a5f8134bea492f83-Abstract-Datasets_and_Benchmarks.html}
+
+\bibitem[{Garg et~al(2022)Garg, Balakrishnan, Lipton, Neyshabur, and
+  Sedghi}]{garg2022atc}
+Garg S, Balakrishnan S, Lipton ZC, et~al (2022) Leveraging unlabeled data to
+  predict out-of-distribution performance. In: International Conference on
+  Learning Representations,
+  \urlprefix\url{https://research.google/pubs/leveraging-unlabeled-data-to-predict-out-of-distribution-performance/}
+
+\bibitem[{Gorla et~al(2025)Gorla, Wang, Liu, An, and
+  Sankararaman}]{gorla2025cacti}
+Gorla A, Wang R, Liu Z, et~al (2025) {CACTI}: Leveraging copy masking and
+  contextual information to improve tabular data imputation. In: Proceedings of
+  the 42nd International Conference on Machine Learning, Proceedings of Machine
+  Learning Research, vol 267. PMLR, pp 20187--20225,
+  \urlprefix\url{https://proceedings.mlr.press/v267/gorla25a.html}
+
+\bibitem[{G{\"u}m{\"u}{\c{s}} and Kotan(2026)}]{gumus2026kais}
+G{\"u}m{\"u}{\c{s}} DB, Kotan M (2026) Transformer-based feature integration
+  for predictive modeling in multi-source business environments. Knowledge and
+  Information Systems 68:206. \doi{10.1007/s10115-026-02802-5}
+
+\bibitem[{Guo et~al(2024)Guo, Yang, Liu, and Li}]{guo2024kais}
+Guo C, Yang W, Liu C, et~al (2024) Iterative missing value imputation based on
+  feature importance. Knowledge and Information Systems 66:6387--6414.
+  \doi{10.1007/s10115-024-02159-7}
+
+\bibitem[{Holm(1979)}]{holm1979multiple}
+Holm S (1979) A simple sequentially rejective multiple test procedure.
+  Scandinavian Journal of Statistics 6(2):65--70.
+  \urlprefix\url{https://www.jstor.org/stable/4615733}
+
+\bibitem[{Janosi et~al(1989)Janosi, Steinbrunn, Pfisterer, and
+  Detrano}]{janosi1989heart}
+Janosi A, Steinbrunn W, Pfisterer M, et~al (1989) Heart disease [dataset]. UCI
+  Machine Learning Repository, \doi{10.24432/C52P4X},
+  \urlprefix\url{https://archive.ics.uci.edu/dataset/45}
+
+\bibitem[{Jarrett et~al(2022)Jarrett, Cebere, Liu, Curth, and van~der
+  Schaar}]{jarrett2022hyperimpute}
+Jarrett D, Cebere BC, Liu T, et~al (2022) {HyperImpute}: Generalized iterative
+  imputation with automatic model selection. In: Proceedings of the 39th
+  International Conference on Machine Learning, Proceedings of Machine Learning
+  Research, vol 162. PMLR, pp 9916--9937,
+  \urlprefix\url{https://proceedings.mlr.press/v162/jarrett22a.html}
+
+\bibitem[{Josse et~al(2024)Josse, Chen, Prost, Varoquaux, and
+  Scornet}]{josse2024consistency}
+Josse J, Chen JM, Prost N, et~al (2024) On the consistency of supervised
+  learning with missing values. Statistical Papers 65:5447--5479.
+  \doi{10.1007/s00362-024-01550-4}
+
+\bibitem[{Ke et~al(2017)Ke, Meng, Finley, Wang, Chen, Ma, Ye, and
+  Liu}]{ke2017lightgbm}
+Ke G, Meng Q, Finley T, et~al (2017) {LightGBM}: A highly efficient gradient
+  boosting decision tree. In: Advances in Neural Information Processing
+  Systems,
+  \urlprefix\url{https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}
+
+\bibitem[{Khan et~al(2025)Khan, Herasymuk, Protsiv, and
+  Stoyanovich}]{khan2025shades}
+Khan FA, Herasymuk D, Protsiv N, et~al (2025) Still more shades of null: An
+  evaluation suite for responsible missing value imputation. Proceedings of the
+  VLDB Endowment 18(9):2899--2913. \doi{10.14778/3746405.3746416}
+
+\bibitem[{K{\"u}nsch(1989)}]{kunsch1989block}
+K{\"u}nsch HR (1989) The jackknife and the bootstrap for general stationary
+  observations. The Annals of Statistics 17(3):1217--1241.
+  \doi{10.1214/aos/1176347265}
+
+\bibitem[{Laghuvarapu et~al(2026)Laghuvarapu, Deb, and
+  Sun}]{laghuvarapu2026kmmcp}
+Laghuvarapu S, Deb R, Sun J (2026) {KMM-CP}: Practical conformal prediction
+  under covariate shift via selective kernel mean matching. In: Proceedings of
+  the 42nd Conference on Uncertainty in Artificial Intelligence, Proceedings of
+  Machine Learning Research, vol 337. PMLR, pp 3237--3261,
+  \urlprefix\url{https://proceedings.mlr.press/v337/laghuvarapu26a.html}
+
+\bibitem[{Le~Morvan et~al(2020)Le~Morvan, Josse, Moreau, Scornet, and
+  Varoquaux}]{lemorvan2020neumiss}
+Le~Morvan M, Josse J, Moreau T, et~al (2020) {NeuMiss} networks: Differentiable
+  programming for supervised learning with missing values. In: Advances in
+  Neural Information Processing Systems,
+  \urlprefix\url{https://proceedings.neurips.cc/paper/2020/hash/42ae1544956fbe6e09242e6cd752444c-Abstract.html}
+
+\bibitem[{Li et~al(2026)Li, Shen, Wu, Li, and Tian}]{li2026missingfps}
+Li R, Shen Z, Wu C, et~al (2026) Prediction pipeline selection for incomplete
+  clinical data via missingness fingerprints and instance augmentation.
+  Bioengineering 13(5):497. \doi{10.3390/bioengineering13050497}
+
+\bibitem[{Luengo et~al(2012)Luengo, Garc{\'i}a, and Herrera}]{luengo2012kais}
+Luengo J, Garc{\'i}a S, Herrera F (2012) On the choice of the best imputation
+  methods for missing values considering three groups of classification
+  methods. Knowledge and Information Systems 32:77--108.
+  \doi{10.1007/s10115-011-0424-2}
+
+\bibitem[{Moradi et~al(2024)Moradi, Rahmanimanesh, and
+  Shahzadi}]{moradi2024kais}
+Moradi M, Rahmanimanesh M, Shahzadi A (2024) Transfer learning for concept
+  drifting data streams in heterogeneous environments. Knowledge and
+  Information Systems 66:2799--2857. \doi{10.1007/s10115-023-02043-w}
+
+\bibitem[{Nikfalazar et~al(2020)Nikfalazar, Yeh, Bedingfield, and
+  Khorshidi}]{nikfalazar2020kais}
+Nikfalazar S, Yeh CH, Bedingfield S, et~al (2020) Missing data imputation using
+  decision trees and fuzzy clustering with iterative learning. Knowledge and
+  Information Systems 62:2419--2437. \doi{10.1007/s10115-019-01427-1}
+
+\bibitem[{Pedregosa et~al(2011)Pedregosa, Varoquaux, Gramfort, Michel, Thirion,
+  Grisel, Blondel, Prettenhofer, Weiss, Dubourg, Vanderplas, Passos,
+  Cournapeau, Brucher, Perrot, and Duchesnay}]{pedregosa2011sklearn}
+Pedregosa F, Varoquaux G, Gramfort A, et~al (2011) {Scikit-learn}: Machine
+  learning in python. Journal of Machine Learning Research 12:2825--2830.
+  \urlprefix\url{https://www.jmlr.org/papers/v12/pedregosa11a.html}
+
+\bibitem[{Prinster et~al(2025)Prinster, Han, Liu, and
+  Saria}]{prinster2025watch}
+Prinster D, Han X, Liu A, et~al (2025) {WATCH}: Adaptive monitoring for ai
+  deployments via weighted-conformal martingales. In: Proceedings of the 42nd
+  International Conference on Machine Learning, Proceedings of Machine Learning
+  Research, vol 267. PMLR, pp 49830--49859,
+  \urlprefix\url{https://proceedings.mlr.press/v267/prinster25a.html}
+
+\bibitem[{Prokhorenkova et~al(2018)Prokhorenkova, Gusev, Vorobev, Dorogush, and
+  Gulin}]{prokhorenkova2018catboost}
+Prokhorenkova L, Gusev G, Vorobev A, et~al (2018) {CatBoost}: unbiased boosting
+  with categorical features. In: Advances in Neural Information Processing
+  Systems,
+  \urlprefix\url{https://proceedings.neurips.cc/paper_files/paper/2018/hash/14491b756b3a51daac41c24863285549-Abstract.html}
+
+\bibitem[{Radli{\'n}ski(2026)}]{radlinski2026kais}
+Radli{\'n}ski {\L} (2026) Quality versus quantity: including imperfect training
+  data improves prediction of user satisfaction in software projects. Knowledge
+  and Information Systems 68:295. \doi{10.1007/s10115-026-02898-9}
+
+\bibitem[{Rex et~al(2024)Rex, Espinosa~Zarlenga, Margeloiu, and
+  Jamnik}]{rex2024fact}
+Rex E, Espinosa~Zarlenga M, Margeloiu A, et~al (2024) From must to may:
+  Enabling test-time feature imputation and interventions. In: Proceedings of
+  the KDD Workshop on Human-Interpretable AI, pp 74--86,
+  \urlprefix\url{https://ceur-ws.org/Vol-3841/Paper9.pdf}
+
+\bibitem[{Rubin(1976)}]{rubin1976inference}
+Rubin DB (1976) Inference and missing data. Biometrika 63(3):581--592.
+  \doi{10.1093/biomet/63.3.581}
+
+\bibitem[{Saar-Tsechansky and Provost(2007)}]{saar2007missing}
+Saar-Tsechansky M, Provost F (2007) Handling missing values when applying
+  classification models. Journal of Machine Learning Research 8:1623--1657.
+  \urlprefix\url{https://www.jmlr.org/papers/v8/saar-tsechansky07a.html}
+
+\bibitem[{Stekhoven and B{\"u}hlmann(2012)}]{stekhoven2012missforest}
+Stekhoven DJ, B{\"u}hlmann P (2012) {MissForest}: Non-parametric missing value
+  imputation for mixed-type data. Bioinformatics 28(1):112--118.
+  \doi{10.1093/bioinformatics/btr597}
+
+\bibitem[{Stempfle et~al(2025)Stempfle, Matsson, Mwai, and
+  Johansson}]{stempfle2025malearn}
+Stempfle L, Matsson A, Mwai N, et~al (2025) Prediction models that learn to
+  avoid missing values. In: Proceedings of the 42nd International Conference on
+  Machine Learning, Proceedings of Machine Learning Research, vol 267. PMLR, pp
+  56899--56919,
+  \urlprefix\url{https://proceedings.mlr.press/v267/stempfle25a.html}
+
+\bibitem[{Su et~al(2020)Su, Dimakopoulou, Krishnamurthy, and
+  Dud{\'i}k}]{su2020shrinkage}
+Su Y, Dimakopoulou M, Krishnamurthy A, et~al (2020) Doubly robust off-policy
+  evaluation with shrinkage. In: Proceedings of the 37th International
+  Conference on Machine Learning, Proceedings of Machine Learning Research, vol
+  119. PMLR, pp 9167--9176,
+  \urlprefix\url{https://proceedings.mlr.press/v119/su20a.html}
+
+\bibitem[{Sulaiman et~al(2025)Sulaiman, Farmanbar, Kagami, Belbachir, and
+  Rong}]{sulaiman2025kais}
+Sulaiman M, Farmanbar M, Kagami S, et~al (2025) Online deep learning's role in
+  conquering the challenges of streaming data: a survey. Knowledge and
+  Information Systems 67:3159--3203. \doi{10.1007/s10115-025-02351-3}
+
+\bibitem[{Sz{\H{u}}cs and N{\'e}meth(2025)}]{szucs2025kais}
+Sz{\H{u}}cs G, N{\'e}meth M (2025) Domino drift effect approach for probability
+  estimation of feature drift in high-dimensional data. Knowledge and
+  Information Systems 67:4597--4621. \doi{10.1007/s10115-025-02362-0}
+
+\bibitem[{Tibshirani et~al(2019)Tibshirani, Barber, Cand\`es, and
+  Ramdas}]{tibshirani2019conformal}
+Tibshirani RJ, Barber RF, Cand\`es EJ, et~al (2019) Conformal prediction under
+  covariate shift. In: Advances in Neural Information Processing Systems, pp
+  2526--2536,
+  \urlprefix\url{https://papers.neurips.cc/paper_files/paper/2019/hash/8fb21ee7a2207526da55a679f0332de2-Abstract.html}
+
+\bibitem[{Tsai and Hu(2022)}]{tsai2022kais}
+Tsai CF, Hu YH (2022) Empirical comparison of supervised learning techniques
+  for missing value imputation. Knowledge and Information Systems
+  64:1047--1075. \doi{10.1007/s10115-022-01661-0}
+
+\bibitem[{Vanschoren et~al(2013)Vanschoren, van Rijn, Bischl, and
+  Torgo}]{vanschoren2013openml}
+Vanschoren J, van Rijn JN, Bischl B, et~al (2013) {OpenML}: Networked science
+  in machine learning. SIGKDD Explorations 15(2):49--60.
+  \doi{10.1145/2641190.2641198}
+
+\bibitem[{Wang et~al(2017)Wang, Agarwal, and Dud{\'i}k}]{wang2017switch}
+Wang YX, Agarwal A, Dud{\'i}k M (2017) Optimal and adaptive off-policy
+  evaluation in contextual bandits. In: Proceedings of the 34th International
+  Conference on Machine Learning, Proceedings of Machine Learning Research,
+  vol~70. PMLR, pp 3589--3597,
+  \urlprefix\url{https://proceedings.mlr.press/v70/wang17a.html}
+
+\bibitem[{Yoon et~al(2018)Yoon, Jordon, and van~der Schaar}]{yoon2018gain}
+Yoon J, Jordon J, van~der Schaar M (2018) {GAIN}: Missing data imputation using
+  generative adversarial nets. In: Proceedings of the 35th International
+  Conference on Machine Learning, Proceedings of Machine Learning Research,
+  vol~80. PMLR, pp 5689--5698,
+  \urlprefix\url{https://proceedings.mlr.press/v80/yoon18a.html}
+
+\bibitem[{Zhou et~al(2023)Zhou, Balakrishnan, and Lipton}]{zhou2023dams}
+Zhou H, Balakrishnan S, Lipton Z (2023) Domain adaptation under missingness
+  shift. In: Proceedings of the 26th International Conference on Artificial
+  Intelligence and Statistics, Proceedings of Machine Learning Research, vol
+  206. PMLR, pp 9577--9606,
+  \urlprefix\url{https://proceedings.mlr.press/v206/zhou23b.html}
+
+\end{thebibliography}

@@ -1,0 +1,41 @@
+{
+  "frozen": {
+    "n": 2000,
+    "n_blocks": 100,
+    "n_methods": 13,
+    "friedman_chi2": 296.63103364212543,
+    "friedman_p": 2.392931817735839e-56,
+    "tmr": 0.0022298576576457157,
+    "static": 0.004166501573598882,
+    "relative_reduction": 0.46481295680403634
+  },
+  "q1": {
+    "environments": 324,
+    "methods": 12,
+    "predictor_settings": 162
+  },
+  "v4": {
+    "counts": {
+      "confirmation": 1200,
+      "development": 360,
+      "multiclass": 150,
+      "natural": 24,
+      "regression": 300
+    },
+    "expected": {
+      "confirmation": 1650,
+      "development": 360,
+      "multiclass": 300,
+      "natural": 24,
+      "regression": 375
+    },
+    "scientific_gate": "PARTIAL_DESCRIPTIVE_ONLY",
+    "observed_non_mnar": 960
+  },
+  "v5": {
+    "synthetic_settings": 2700,
+    "method_rows": 5400,
+    "public_data_completed": 0
+  },
+  "audit": "Stored-result arithmetic and paired sensitivity only; no retraining; no execution provenance certification."
+}

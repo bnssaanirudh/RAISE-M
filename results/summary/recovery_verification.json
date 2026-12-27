@@ -1,0 +1,35 @@
+{
+  "v4": {
+    "environment_count": 675,
+    "datasets": 6,
+    "selector_rows": 10125,
+    "action_risk_rows": 28350,
+    "verified_decision_hashes": 675,
+    "phase_counts": {
+      "recovery_confirmation": 450,
+      "recovery_multiclass": 150,
+      "recovery_regression": 75
+    }
+  },
+  "v5": {
+    "environment_count": 1836,
+    "datasets": 14,
+    "selector_rows": 31212,
+    "action_risk_rows": 77112,
+    "verified_decision_hashes": 1836,
+    "phase_counts": {
+      "v5_bin": 900,
+      "v5_multi": 360,
+      "v5_reg": 360,
+      "v5_stress": 216
+    }
+  },
+  "natural": {
+    "environment_count": 24,
+    "stations": 3,
+    "collection_families": 1,
+    "selector_rows": 360,
+    "action_risk_rows": 1008,
+    "verified_decision_hashes": 24
+  }
+}

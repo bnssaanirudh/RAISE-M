@@ -1,0 +1,53 @@
+{
+  "blockers": [],
+  "cannot_certify": [
+    "claims that source historical generator was fixed",
+    "real missingness policy effects",
+    "official performance superiority over externally unavailable comparators"
+  ],
+  "gate_rows": [
+    {
+      "blocking": true,
+      "gate": "historical_forensic",
+      "source": "NB01R/status.json",
+      "status": "PASS_WITH_SINGLE_CASE_EXCLUSION"
+    },
+    {
+      "blocking": true,
+      "gate": "new_protocol",
+      "source": "NB08/status.json",
+      "status": "PASS"
+    },
+    {
+      "blocking": true,
+      "gate": "matched_comparison",
+      "source": "NB09/status.json",
+      "status": "PASS"
+    },
+    {
+      "blocking": true,
+      "gate": "real_site_shift",
+      "source": "NB05R/status.json",
+      "status": "PASS_OBSERVED_SITE_SHIFT_WITH_CONFOUNDING"
+    },
+    {
+      "blocking": true,
+      "gate": "primary_statistics",
+      "source": "NB11/status.json",
+      "status": "PASS_FROZEN_RECOMPUTED"
+    },
+    {
+      "blocking": false,
+      "gate": "failure_boundaries",
+      "source": "NB04R/status.json",
+      "status": "PASS"
+    },
+    {
+      "blocking": false,
+      "gate": "external_proxy_audit",
+      "source": "NB10/status.json",
+      "status": "PASS_EXPLORATORY_PROXY_ONLY"
+    }
+  ],
+  "status": "PASS_READY_FOR_MANUSCRIPT_VERIFICATION"
+}

@@ -1,0 +1,7 @@
+phase,dataset,environments
+recovery_confirmation,climate_crashes,150
+recovery_confirmation,qsar_biodeg,150
+recovery_confirmation,seismic_bumps,150
+recovery_multiclass,seeds,75
+recovery_multiclass,sensorless_drive,75
+recovery_regression,yacht,75

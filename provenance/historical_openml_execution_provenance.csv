@@ -1,0 +1,7 @@
+dataset,openml_id,executed_data_version,actual_executed_raw_path,actual_executed_raw_sha256,raw_evidence_status,redistribution_license_reviewed
+credit-g,31,UNVERIFIED,,,MISSING,NO
+diabetes,37,UNVERIFIED,,,MISSING,NO
+spambase,44,UNVERIFIED,,,MISSING,NO
+banknote-authentication,1462,UNVERIFIED,,,MISSING,NO
+blood-transfusion,1464,UNVERIFIED,,,MISSING,NO
+kc1,1067,UNVERIFIED,,,MISSING,NO

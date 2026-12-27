@@ -1,0 +1,760 @@
+\documentclass[pdflatex,sn-basic,Numbered]{sn-jnl}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,array,threeparttable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[expansion=false]{microtype}
+\usepackage{xurl}
+\usepackage{placeins}
+\hypersetup{hidelinks,pdftitle={RAISE-M: Intervention Selection under Missingness Shift via Target-Mask Replay},pdfauthor={Badampudi Agasthya Anirudh; Duddu Satya Sai Vishnuvardhan}}
+\geometry{textwidth=160mm,textheight=240mm}
+\setlength{\emergencystretch}{2em}
+\newcommand{\actionset}{\mathcal{A}}
+\newcommand{\obs}{\mathcal{O}}
+\newcommand{\RAISEM}{RAISE-M}
+\newcommand{\TMR}{target-mask replay}
+\begin{document}
+\pdfmapfile{+cm.map}\pdfmapfile{+cmextra.map}\pdfmapfile{+symbols.map}\pdfmapfile{+latxfont.map}
+\title{RAISE-M: Intervention Selection under Missingness Shift via Target-Mask Replay}
+\author*[1]{\fnm{Badampudi Agasthya} \sur{Anirudh}}\email{badampudi.agasthya2023@vitstudent.ac.in}
+\author[1]{\fnm{Duddu Satya Sai} \sur{Vishnuvardhan}}\email{duddu.satya2023@vitstudent.ac.in}
+\affil[1]{\orgdiv{School of Computer Science and Engineering (SCOPE)},\orgname{Vellore Institute of Technology},\orgaddress{\city{Vellore},\state{Tamil Nadu},\country{India}}}
+\abstract{Missingness patterns can change after a predictive system is deployed, altering which preprocessing and prediction pipeline performs best even when target labels are unavailable. We formulate this problem as intervention selection from a fixed portfolio and introduce RAISE-M, which ranks candidate actions by replaying unlabeled target masks on labeled reference examples. A finite-action analysis separates replay estimation error from mismatch between the reference and target joint distributions and identifies conditions under which contextual replay recovers target risk. In a frozen benchmark of 2,000 environments across ten binary-classification datasets, unconditional target-mask replay reduced mean Brier oracle regret from 0.004167 to 0.002230 (46.5\%; Holm-adjusted $p=2.48\times10^{-10}$), despite increasing regret in 181 environments. A separate 324-environment transfer study did not establish an aggregate advantage. In an applied evaluation of 1,368 Beijing air-quality forecasting settings, replay increased natural one-hour temporal mean absolute error (MAE) from 15.379 to 15.529~$\mu$g/m$^3$, but reduced it by up to 22.2\% relative to static selection under severe injected missingness. Neither unconditional replay nor a fixed-margin variant improved any 24-hour panel, and robust fixed predictors frequently outperformed replay. The findings distinguish the value of target masks for ranking interventions from the stronger requirements for identifying risk or warranting a switch.}
+\keywords{Missingness shift, intervention selection, target-mask replay, oracle regret, distribution shift, air-quality forecasting}
+\maketitle
+
+\section{Introduction}
+
+When a predictive service loses access to some of its inputs, its original preprocessing policy need not remain the best one. A clinical model may encounter a new laboratory ordering policy; a sensor network may lose several measurement channels simultaneously. In each case, the underlying prediction task remains recognizable, but the pattern of available information changes. A system that imputes missing values, one that handles missingness natively, and one trained to rely less on vulnerable features can respond quite differently. The difficulty is not merely to accommodate missing values, but to decide which intervention to use before contemporaneous outcomes are available.
+
+The distinction is consequential because the mechanisms governing observation can change independently of, or together with, the distribution of the underlying data. The conventional taxonomy of missing completely at random (MCAR), missing at random (MAR) and missing not at random (MNAR) characterizes different relationships between missingness and data \citep{rubin1976inference}; domain adaptation under missingness shift considers changes in those relationships between source and target \citep{zhou2023dams}. Empirical studies similarly show that imputation quality and downstream prediction performance cannot be assessed independently of the task and mechanism \citep{luengo2012kais,khan2025shades,bertsimas2024simple}. These observations motivate a deployment problem that complements the construction of robust estimators: given a finite set of trained predictive pipelines, can the current observation process help select the one that will incur the smallest target loss?
+
+We introduce RAISE-M, a decision framework based on \emph{target-mask replay} (TMR). It uses the masks of an unlabeled target batch to create pseudo-missing versions of historical labeled reference examples. Each candidate intervention is evaluated on the same replayed examples. The intervention with the lowest estimated replay loss is then selected, or the current intervention is retained if the estimated advantage is too small. The target features need not be reconstructed, and target labels are not used for the decision. Crucially, accurate action ranking is a weaker requirement than accurate absolute-risk estimation.
+
+This distinction does not eliminate the transport problem. If a target mask depends on features or outcomes absent from the replay representation, applying its marginal distribution to historical examples may destroy relevant dependence. Conversely, even an imperfect absolute risk estimate may preserve the ordering of a finite action set. We therefore study selection quality, not a claim that arbitrary missingness-shift risk can be identified from unlabeled observations.
+
+The article makes three contributions.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item A finite-portfolio formulation of target-label-free missingness adaptation, with a replay estimator, a retain-or-switch rule, and explicit bounds that distinguish random replay error from structural transport mismatch.
+\item An assessment of selection regret, action-order fidelity and harmful decisions in a frozen, multi-dataset classification benchmark, followed by separate robustness, transfer and margin analyses. The latter examine where the frozen result does not generalize.
+\item An application to chronological and geographically held-out PM$_{2.5}$ forecasting at 12 Beijing stations. The comparison with robust fixed pipelines and multiple forecasting horizons exposes practical limits that a synthetic benchmark alone would not reveal.
+\end{enumerate}
+
+Our evidence addresses three questions: (i) can current masks improve action selection relative to a source-chosen static policy, (ii) which transport assumptions and uncertainty controls matter for the decision, and (iii) does the resulting benefit persist across different datasets, missingness scenarios and forecasting horizons? These questions organize the evidence; only the initial classification comparison belongs to the frozen confirmatory analysis. Subsequent investigations are identified explicitly and are not pooled with it.
+
+\section{Related work}
+
+\subsection{Prediction and imputation with missing inputs}
+
+Multiple imputation and tree-based reconstruction remain established approaches \citep{vanbuuren2011mice,stekhoven2012missforest}. Deep generative and automated methods extend the range of candidate imputers \citep{yoon2018gain,jarrett2022hyperimpute}; CACTI uses empirical mask copying and semantic context to train a tabular imputer \citep{gorla2025cacti}. The relevant outcome is not necessarily the fidelity of reconstructed features: consistency results for supervised prediction and evidence on simple imputation show why prediction and reconstruction should be evaluated separately \citep{josse2024consistency,bertsimas2024simple}.
+
+In the knowledge and information systems literature, \citet{luengo2012kais} show that imputation should be considered jointly with classifier family. \citet{tsai2022kais} compare supervised imputation learners across data types; \citet{nikfalazar2020kais} combine tree-based estimation and fuzzy clustering, while \citet{guo2024kais} incorporate feature importance into iterative completion. More recently, \citet{gumus2026kais} investigate gated feature fusion for systematically incomplete multi-source prediction, comparing it with native-missingness tree boosting and a tabular Transformer. The study of imperfect training subsets by \citet{radlinski2026kais} addresses another decision: whether including lower-quality data improves downstream prediction. The latter concerns training-data selection rather than unlabeled deployment-time portfolio selection.
+
+Prediction-time adaptation is not new. \citet{saar2007missing} compare reduced models with imputation and propose hybrid treatments of missing features; \citet{bertsimas2025adaptive} formulate a two-stage adaptive regression problem in which prediction rules depend on observed features. NeuMiss and missingness-avoiding learning construct models that accommodate or reduce reliance on missing inputs \citep{lemorvan2020neumiss,stempfle2025malearn}. RAISE-M instead estimates relative downstream losses for a heterogeneous, previously trained portfolio using a batch of target masks and labeled reference donors. These studies motivate the candidate portfolio, not a claim that our selector dominates their algorithms, nor that mask copying or adaptive prediction itself is novel.
+
+\subsection{Missingness shift, pipeline selection and label-free monitoring}
+
+DAMS formalizes adaptation when observation mechanisms change and identifies settings where correction is possible \citep{zhou2023dams}. Shades-of-Null examines combinations of missingness mechanisms and shifts, reporting trade-offs across imputation quality, predictive performance, fairness and stability \citep{khan2025shades}. MissingFPS is particularly relevant because it recommends clinical prediction pipelines from missingness fingerprints and a historical performance knowledge base \citep{li2026missingfps}; F-Act instead permits feature-level intervention at test time \citep{rex2024fact}. RAISE-M uses the current target masks to construct replay evaluations on a common labeled reference bank. It neither learns a clinical fingerprint recommender nor requests new feature measurements. Generic pipeline recommendation and feature-level intervention are not new contributions of this work.
+
+In a related branch of knowledge and information systems research, \citet{moradi2024kais} study unsupervised transfer for heterogeneous, drifting streams; \citet{sulaiman2025kais} review online learning challenges, including concept drift, forgetting and network adaptation. ADWIN-U uses label-free monitoring of streams \citep{assis2025kais}, while \citet{szucs2025kais} investigate feature-level co-drift. These methods motivate deployment monitoring and adaptation, but their tasks differ from choosing among fixed interventions to minimize downstream loss under a changed observation process. Prediction of out-of-distribution performance from unlabeled data \citep{garg2022atc}, tabular shift benchmarks \citep{gardner2023tableshift}, and weighted-conformal monitoring \citep{prinster2025watch} further motivate evaluating the decision under distribution shift.
+
+Weighted conformal prediction and selective kernel mean matching address calibration and overlap under additional assumptions \citep{tibshirani2019conformal,laghuvarapu2026kmmcp}. Related off-policy estimators motivate importance weighting, doubly robust correction, SWITCH and shrinkage \citep{wang2017switch,su2020shrinkage}. We compare analogous risk-estimation strategies in the replay setting rather than assert that established theoretical identities fail. Table~\ref{tab:novelty} distinguishes neighboring formulations from the selection task studied here.
+
+\begin{table}[htbp]
+\centering
+\caption{Positioning against the closest neighboring problem formulations. This table describes primary objectives; it is not an overall method ranking.}
+\label{tab:novelty}
+\footnotesize
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Work & Primary objective / deployment signal & Distinction from RAISE-M \\
+\midrule
+DAMS \citep{zhou2023dams} & Adapt prediction under missingness shift using source and unlabeled target data & Formalizes missingness shift; does not select among a heterogeneous intervention portfolio \\
+Adaptive prediction \citep{bertsimas2025adaptive} & Fit predictive rules that depend on observed features & Learns adaptive model parameters rather than estimating the relative loss of a fixed heterogeneous portfolio \\
+HyperImpute \citep{jarrett2022hyperimpute} & Configure an imputation procedure from incomplete data & Constructs an imputer rather than selecting a deployed intervention \\
+MissingFPS \citep{li2026missingfps} & Recommend a prediction pipeline from dataset-level missingness fingerprints & Uses a historical meta-knowledge store rather than replaying the current target masks \\
+MA-Learn \citep{stempfle2025malearn} & Train predictors to reduce reliance on features likely to be missing & Changes the predictor rather than selecting among already-trained interventions \\
+ATC \citep{garg2022atc} & Estimate a model's OOD performance from unlabeled target confidence scores & Estimates model performance rather than selecting actions from target missingness \\
+RAISE-M/TMR & Rank a fixed intervention portfolio from the current unlabeled target mask distribution & Replays current target masks on held-out labeled source-calibration examples \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Intervention selection under missingness shift}
+\label{sec:problem}
+
+\subsection{Observation model and decision objective}
+
+Let $X\in\mathbb{R}^d$ be a latent complete feature vector, $Y$ an outcome and $M\in\{0,1\}^d$ a mask, with $M_j=1$ denoting an unavailable feature. Write $\obs(X,M)$ for the observed representation. An intervention $a\in\actionset=\{a_1,\ldots,a_K\}$ combines a preprocessing policy and a trained prediction function $h_a$. The portfolio is fit on source-training data, independently of the labeled reference bank used to estimate risk. For a target joint law $P_t$ and loss $\ell$,
+\begin{equation}
+R_t(a)=\mathbb E_{P_t}\left[\ell\{Y,h_a(\obs(X,M))\}\right].
+\label{eq:targetrisk}
+\end{equation}
+The best action within this fixed portfolio, $a^\star\in\arg\min_a R_t(a)$, is a hindsight comparator, not an attainable label-free algorithm. We evaluate a decision $\widehat a$ through the oracle regret
+\begin{equation}
+\mathcal R_t(\widehat a)=R_t(\widehat a)-R_t(a^\star).
+\label{eq:regret}
+\end{equation}
+The frozen classification loss is the Brier score $(y-\widehat p)^2$ \citep{brier1950verification}; the forecasting study instead uses absolute error. Oracle regret must not be confused with excess loss above a Bayes-optimal predictor or compared numerically across these loss families. The primary operational comparator is static selection: an action $a_0$ chosen by minimizing labeled reference risk and retained without adapting to the target batch.
+
+\subsection{Target-mask replay}
+
+Let the labeled reference bank contain $(x_i,y_i)$ for $i=1,\ldots,n_r$, and let $\widehat q_t$ denote the empirical distribution of masks observed in the unlabeled target batch. For each reference example, independently sample $B$ masks from $\widehat q_t$ and estimate
+\begin{equation}
+\widehat R_u(a)=\frac{1}{n_rB}\sum_{i=1}^{n_r}\sum_{b=1}^{B}
+\ell\!\left(y_i,h_a\{\obs(x_i,\widetilde m_{ib})\}\right),
+\quad \widetilde m_{ib}\sim\widehat q_t.
+\label{eq:tmr}
+\end{equation}
+The same replayed examples support comparisons across interventions. The unconditional selector chooses $a_u\in\arg\min_a\widehat R_u(a)$. Where a reference donor already has missing values, replay cannot reveal those values; the effective mask may be the union of donor and sampled mask. The complete-donor variant in the application below avoids that extra union at the cost of conditioning on donor completeness. Auxiliary implementations condition sampling on observed context, estimate risk by outcome regression, reweight reference examples, or combine these estimates. The principal distinction is that unconditional TMR uses the joint feature-mask pattern, not independently sampled feature-level missingness probabilities.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{workflow.pdf}
+\caption{The RAISE-M decision process. Candidate pipelines are trained on source data, while risk ranking uses separate labeled reference examples and masks available from the current unlabeled target. Target outcomes enter only retrospective evaluation.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{When replay identifies target risk}
+
+For complete reference donors, unconditional replay targets the product law $Q=P_r(X,Y)P_t(M)$, where $P_r$ is the reference-bank distribution. It equals $P_t(X,Y,M)$ when the target complete-data distribution equals the reference distribution and the target mask is independent of $(X,Y)$. This is an illustrative sufficient condition, not a general MAR or MNAR identification result.
+
+A conditional variant exploits a fully observed anchor $Z$. Its population law is
+\begin{equation}
+Q_c(z,x,y,m)=P_t(z,m)P_r(x,y\mid z).
+\label{eq:context}
+\end{equation}
+If $P_t(X,Y\mid Z)=P_r(X,Y\mid Z)$, $M\perp (X,Y)\mid Z$ in the target, and the reference covers each relevant target anchor stratum, then the factorization of $P_t$ is exactly Eq.~\eqref{eq:context}. The target marginal of $(Z,M)$ must be preserved; merely drawing source anchors and conditioning the masks does not in general correct a shift in anchor prevalence. The controlled transport diagnostic in Section~\ref{sec:transport_design} illustrates this distinction using a known joint law. The empirical conditional comparator is not claimed to satisfy all of these conditions in every dataset.
+
+Unlabeled observations alone cannot resolve arbitrary outcome shifts. Consider a constant observed anchor, with all informative features missing, in two target worlds with binary class prevalences 0.1 and 0.9. Fixed class-0 and class-1 actions reverse their rankings under zero-one loss. A selector assigning probability $p$ to class 1 has regrets $0.8p$ and $0.8(1-p)$ in the two worlds, so its worst-world expected regret is at least 0.4. This elementary counterexample establishes nonidentification in the absence of restrictions on the target outcome law; it is not a numerical lower bound for our Brier benchmark.
+
+\subsection{Decision error and switching margins}
+
+For any finite portfolio, define $\epsilon=\max_a|\widehat R(a)-R_t(a)|$ and $\widehat a\in\arg\min_a\widehat R(a)$. Adding and subtracting the estimates at $\widehat a$ and $a^\star$ gives
+\begin{equation}
+R_t(\widehat a)-R_t(a^\star)\leq 2\epsilon.
+\label{eq:bound}
+\end{equation}
+If the true best-to-second-best gap exceeds $2\epsilon$, the minimizing action is recovered. For bounded loss $0\leq\ell\leq L$, let $\eta=\max_a|\widehat R(a)-R_Q(a)|$. The total variation inequality yields
+\begin{equation}
+\mathcal R_t(\widehat a)\leq 2\{L\,\mathrm{TV}(P_t,Q)+\eta\}.
+\label{eq:mismatch}
+\end{equation}
+Thus increased replay budget can address finite-sample error, but not structural mismatch between the replay law and target law. Equation~\eqref{eq:mismatch} is a generic bound and involves an unobserved target discrepancy; it is not a deployable confidence certificate. Its bounded-loss condition applies to Brier and bounded auxiliary losses, not automatically to physical-unit MAE.
+
+Let $g=\widehat R(a_0)-\widehat R(a_u)$ denote estimated improvement. A margin policy switches to $a_u$ if $g>\tau$ and otherwise retains $a_0$. If the uniform risk estimation error is at most $\epsilon$, the true gain is at least $g-2\epsilon$. For a known nonnegative switching cost $c$, an improvement $g>c+2\epsilon$ is sufficient for positive net benefit under this assumption. Alternatively, minimizing $\widehat R(a)+c\mathbb 1\{a\ne a_0\}$ gives the same $2\epsilon$ bound relative to the cost-aware oracle because the known cost cancels in the estimation error. We do not estimate an exact $\epsilon$ from unlabeled samples; empirical margins and overlap diagnostics are examined as decision heuristics, without safety guarantees.
+
+\section{Evaluation design}
+\label{sec:design}
+
+\subsection{Evidence hierarchy and comparison rules}
+
+We distinguish three evidential roles: a frozen confirmatory comparison, subsequent controlled and observational robustness checks, and a focused forecasting application. Each environment is a specific dataset, shift setting and random realization (or a station, horizon, outage setting and seed in AirGuard). Repeated environments are not independent datasets. Table~\ref{tab:inventory} enumerates the protocols, including incomplete acquisitions and separately versioned recoveries. No grand pooled sample size or cross-loss effect is estimated.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Evaluation protocols and observed sample sizes. A dash denotes unavailable execution evidence.}
+\label{tab:inventory}
+\begin{tabularx}{\linewidth}{Xrrl}
+\toprule Study & Observed & Planned & Role \\
+\midrule
+Frozen primary & 2000 & 2000 & Confirmatory \\
+Overlap stress & 500 & 500 & Auxiliary \\
+Natural missingness & 300 & 300 & Auxiliary \\
+No covariate shift & 300 & 300 & Auxiliary \\
+Dynamic sequences & 1080 & 1080 & Auxiliary \\
+Seven-action portfolio & 600 & 600 & Post-confirmatory \\
+Historical synthetic budget & 960 & 960 & Auxiliary \\
+Multi-dataset budget & 360 & 360 & Post-confirmatory \\
+Heart-disease site pairs & 12 & 12 & Observational \\
+Public-data transfer & 324 & 324 & Post-confirmatory \\
+External predictors & 162 & 162 & Partly overlapping \\
+Expanded protocol (V4) & 2034 & 2709 & Incomplete \\
+Archived synthetic transport (V5) & 2700 & 2700 & Diagnostic \\
+Independent transport replication & 2700 & 2700 & Diagnostic \\
+Original V5 public-data extension & 0 & 1836 & Not executed \\
+V4 mirror recovery & 675 & 675 & Descriptive \\
+V5 mirror recovery & 1836 & 1836 & Descriptive \\
+New temporal station-quarters & 24 & 24 & Observational \\
+AirGuard Beijing forecast & 1368 & 1368 & Post-confirmatory \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Frozen classification benchmark}
+
+Ten public binary-classification datasets (Adult, Blood Transfusion, Breast Cancer, Credit-G, Diabetes, Digits Binary, Electricity, Phoneme, Spambase and Wine Binary) are crossed with ten shift scenarios and 20 seeds, producing 2,000 environments. The scenarios cover MCAR and MAR at requested rates of 10, 30 and 50\%, block MAR, MAR with reversal, mixed missingness (the latter three at 30\%) and a 30\% MNAR stress condition. The archived records indicate that covariate shift is active in all 2,000 environments, and native masks are not preserved in this particular controlled grid. The observed missing fraction ranges from 0.076 to 0.557. Distinct source-training, labeled calibration/reference and target partitions contain 74--20,739, 41--11,168 and 43--13,776 rows, respectively, across settings. Exact historical downloaded input bytes and the complete executed runtime are not reconstructible from the archive; the descriptive split ranges reported here come directly from the recorded trial metadata.
+
+Five pipelines form the frozen portfolio: native histogram gradient boosting (HGB), median imputation with indicators and logistic regression, median imputation with indicators and random forest, iterative multivariate imputation with logistic regression, and indicator-augmented HGB. All candidates and mixed-type encoders are fit on source-training data; replay and nuisance estimation use separate source-calibration examples. Target masks and observable context are permitted for the selector, but target labels are reserved for scored risks and oracle comparisons. The fingerprint recommender is evaluated leave-one-dataset-out. Thirteen selection methods are compared, including conditional replay, inverse-probability weighting (IPW) and stabilized IPW, outcome regression (OR) and blends, raw and stabilized doubly robust (DR) correction, SWITCH-style and conservative selectors, and static source selection. The primary TMR method and analysis were frozen before the recorded run; no additional methods enter the confirmatory family. Mechanism-aware nuisance estimators use observable context, and overlap diagnostics include effective sample size (ESS), maximum stabilized weight and domain-classifier AUC.
+
+The primary endpoint is mean oracle regret. For the confirmatory tests, seed-level results are first aggregated within 100 dataset--scenario blocks. A Friedman test compares the 13 methods; paired Wilcoxon signed-rank tests against the frozen TMR method use Holm correction and rank-biserial effect sizes \citep{demsar2006statistical,holm1979multiple}. The environment-resampled marginal intervals describe the recorded grid, not generalization to independent datasets. To probe sensitivity to clustering, we separately average paired differences by dataset, resample whole datasets 20,000 times, calculate exhaustive sign-flip sensitivities, and examine leave-one-dataset-out means. These latter analyses are exploratory, conditional on the available datasets and, for sign flips, a symmetry assumption. Differences within $10^{-12}$ are treated as ties in the classification harm analysis.
+
+\subsection{Robustness, budget and observed site-transfer protocols}
+The 500 overlap-map environments comprise five datasets, four missingness regimes, five overlap strengths ($0,0.5,1.0,1.5,2.0$), and five seeds. Three datasets with native missingness contribute 300 trials; a separate 300-trial study isolates missingness shift without covariate shift. Time batches on Electricity, Spambase and Credit-G span gradual, abrupt and recurring patterns (1,080 per method).
+
+The 600-setting seven-action study crosses five data problems (four public binary derivatives and one synthetic problem), three mechanisms (MCAR, MAR, MAR-FLIP), two rates (0.1 and 0.3) and 20 seeds. Seven selection methods use the same seven candidate actions; the two axes must not be confused. The stabilized histogram mask-IPW arm is an exploratory proxy, not an official external implementation.
+
+The 360-setting replay-budget study uses three binary datasets, four requested calibration reference sizes, three replay budgets $B\in\{1,3,10\}$, and ten seeds. The 960 historical synthetic budget settings are distinct. Cache warm-up affects fit times, and post-fit time includes oracle scoring; these are not clean deployment latency measurements. The observed site-transfer study considers 12 directed pairs among four UCI heart-disease cohorts \citep{janosi1989heart}; site differences can include measurement, clinical population and outcome shifts. Donor-native masks remain present in union replay. A narrow Iris multiclass pilot is not interpreted as broad multiclass validation.
+
+
+\subsection{Public-data transfer and retrospective switching}
+Six OpenML data problems (German Credit, Diabetes, Spambase, Banknote Authentication, Blood Transfusion, KC1 software defect prediction; catalog IDs 31, 37, 44, 1462, 1464 and 1067) are crossed with MCAR, MAR, MAR-FLIP; rates 10\%, 20\%, 30\%; and six seeds, yielding 324 environments \citep{vanschoren2013openml}. Exact historical downloaded bytes are unavailable despite catalog reconciliation. Real data are subject to introduced missingness, and several families are shared across earlier work. Seven initial selectors and five additional controls (LODO fingerprint kNN, ridge meta-selector, LODO source default, two residual corrections) yield 12 outputs per environment. Cross-dataset selectors are trained without their held-out dataset, and a held-out oracle-outcome perturbation check passed. The fingerprint baseline is inspired by MissingFPS rather than a full replication \citep{li2026missingfps}.
+
+
+We evaluate a fixed retrospective margin $\tau=0.005$ using 10,000 archived frozen action-risk records, without using target labels to construct decisions. The 324-setting transfer experiment and later recovered datasets are not members of the frozen inferential family. The original six-value margin grid was post hoc; subsequent archived-panel scoring carries the value forward rather than retuning it. The released MissingFPS \texttt{MetaKnowledgeStore} and \texttt{WeightedKNNRecommender} are evaluated on matched seven-action tables using training-standardized mask/sample-size descriptors, $k=3$, uniform distance weights and utility $1-R_t(a)$. Significance weighting is disabled because the archive contains Brier risks rather than clinical ROC-AUC sweeps. The original classes are unmodified except for adapted dimension names; held-out families contribute no fitting outcomes. This is a common-portfolio component adaptation, not a clinical replication.
+
+\subsection{Versioned expanded evaluations}
+The incomplete V4 protocol includes development, held-out binary, multiclass, regression and observational experiments. The original V5 public-data extension did not execute. Both are kept distinct from the later public-mirror recoveries.
+The separate CPU recovery uses the archived model/selector code, action portfolio, split seeds, masks and development-only parameters but public mirrors and a Python 3.12/scikit-learn 1.8 runtime rather than the original Python 3.13/scikit-learn 1.6 \citep{pedregosa2011sklearn}. The recorded mirrors have Git blob identities, SHA-256, dataset-family labels, feature lists and split hashes; official-source byte equivalence is not established. Climate Crashes uses 17 available physical parameters rather than the 18 described by UCI. CPU-act and Sulfur derive from CLEAR study data \citep{azizi2026clear}; the alternate Sulfur outcome is excluded. The Churn mirror does not include area, state and phone columns, Steel Plates uses a class reconstructed from seven label indicators (excluded from predictors), and Madelon is a synthetic feature-selection benchmark. Identifiers are excluded.
+
+The seven-action portfolio consists of native HGB; median-imputed logistic or ridge; indicator-augmented linear; median and indicator random forests; and mask-augmented HGB and random forests. The classification loss is half-multiclass Brier, $\ell_{\rm cls}=\tfrac12\sum_j(p_j-\mathbb 1\{y=j\})^2$, reducing to ordinary binary Brier for two classes. Regression uses clipped squared error, normalized by source population standard deviation,
+\[
+\ell_{\rm reg}(\widehat y,y)=\min\{((\widehat y-y)/\max(\mathrm{SD}_{\rm train}(Y),10^{-8}))^2,1\}.
+\]
+The controlled main grids use a 60/20/20 training/reference/target partition, stratification for classification and seed-based caps. Feature filtering/scaling are fitted on source-training rows; the first two transformed features (first if fewer) are protected anchors. Donor-native gaps persist under mask replay.
+
+For development-only parameters $(w_o,w_c,z,d)$, let $u,c,o$ be unconditional, conditional and outcome-regression risk estimates. The conditional weight $w_c$ is attenuated by $\min(1,\mathrm{ESS}_{\rm ratio}/0.5)$. The blended risk is $(1-w_o-w_c)u+w_c c+w_o o$. Replacing static requires the blended estimated improvement to exceed $z$ times a paired donor-cluster replay standard-error proxy plus $d$ times the standard deviation of three estimated contrasts. The V5 paired gate switches from $a_s$ to $a_u$ only if $u(a_s)-u(a_u)>q_{0.90}+\widehat{\mathrm{SE}}_{\rm replay}(a_s,a_u)$, with $q_{0.90}$ the higher empirical 90th percentile of the maximum pairwise contrast error in archived non-MNAR development cases. The quantities do not constitute target-risk confidence bounds. Exact locked parameters and scripts are preserved in the prior evidence archive.
+
+
+\paragraph{Additional chronological station-quarters.}
+Dongsi, Guanyuan and Tiantan (Beijing, 35,064 records each) were absent from the earlier V4 natural panel but belong to the same collection \citep{chen2017beijing}. Features TEMP, PRES, DEWP, RAIN and WSPM retain native missingness; unobserved PM$_{2.5}$ targets are excluded. Source training precedes July 2014 (cap 1,500), reference covers August--December 2014 (cap 400), and each of eight target quarters in 2015--16 contributes up to 400 records. Sampling is without replacement within chronological partitions and no artificial target masks are introduced. The 24 matched seven-action environments use the archived development policy and the fixed 0.005 margin. All 24 decision hashes and regret calculations match the stored risks.
+
+\subsection{Finite-support transport diagnostic}
+\label{sec:transport_design}
+We construct an observable binary anchor $H$, hidden binary outcome $Y$ and mask $M$ with $P(Y=1\mid H=0)=0.15$ and $P(Y=1\mid H=1)=0.85$ in both populations. Reference anchor probabilities take values 0.1, 0.5 and 0.9; target probabilities add a tilt of 0, 0.2 or 0.4 and are clipped into $[0.05,0.95]$. The target mask probability conditional on $H$ is $0.5+g(H-0.5)$ with $g\in\{0,0.3,0.6\}$; in reference it is 0.5. Three fixed actions have losses $MY$, $M(1-Y)$ and 0.23. There are 27 parameter settings, each with 100 paired Monte Carlo replicates of 400 source and 400 target observations. Independent replication uses a new random seed, half-count smoothing of source joint cells and unit-count smoothing of target observed $(H,M)$ cells. Only the observed target marginal is used for replay.
+
+
+\subsection{AirGuard: a chronological forecasting application}
+\label{sec:airguard_design}
+
+\paragraph{Data and partitioning.}
+Beijing Multi-Site Air Quality contains 420,768 station-hour records from 12 stations (35,064 each, March 2013--February 2017) \citep{chen2017beijing}. The outcome is the observed concentration of fine particulate matter (PM$_{2.5}$) at a future horizon of 1, 6 or 24 hours. Training precedes March 2015; March 2015--February 2016 is split chronologically into selection reference (first 75\%) and calibration (remaining 25\%). Testing covers March 2016--February 2017. Forecast targets crossing a split boundary are purged. The temporal protocol uses all stations for the earlier training data; three geographic folds hold out four disjoint stations each, with fits on the remaining eight. Thus each station contributes once per geographic panel. Input measurements are delayed one hour. Features include lagged sensor values, trailing means and calendar encodings; target outcomes are never imputed.
+
+\paragraph{Portfolio and decision policy.}
+Seven candidates are climatology, persistence, median-imputed ridge, median-imputed HGB, HGB with native missing-value handling, missingness-robust HGB and a mask-aware multilayer perceptron. Each fold--horizon fit is capped at 60,000 training, 12,000 selection-reference and 4,000 calibration rows; fits use seed 2026 and are reused across perturbation seeds. Static selection minimizes reference MAE. Decisions occur in nonoverlapping 24-hour issue blocks. Joint replay draws 128 labeled complete reference donors and historical masks with replacement, requiring at least 100 eligible complete donors; masks are taken from the 24-hour observed feature history ending at the first issue time, with the one-hour measurement delay respected. A fixed-margin variant retains static unless the estimated MAE gain exceeds 1~$\mu$g/m$^3$. Other controls include hysteresis, mask thresholds and strata, clean, source and marginal-mask replay, and selective forecasting. The 17 methods include all seven fixed pipelines. Unlike Eq.~\eqref{eq:tmr}'s all-donor average, this implementation samples donor--mask pairs to bound daily evaluation cost.
+
+\paragraph{Missingness conditions and replication.}
+We evaluate natural missingness, single-channel 24-hour outages, three-channel 72-hour outages, three-channel 168-hour outages, all-eligible-channel 24-hour blackouts, and independent input removals at 20\% and 40\% (MCAR). Recurrent structured outages use a two-week schedule with randomized start within the first week. The random-removal percentages refer to additional raw input removals, before causal feature construction, not total realized mask rates. Outcomes are taken from the unchanged raw target series. Natural conditions are evaluated once; injected conditions use three seeds (2026--2028). The two protocols, three horizons, 12 stations, and $1+6\times3$ scenario realizations produce 1,368 settings and 42 protocol--horizon--scenario panels.
+
+\paragraph{Outcome and uncertainty.}
+For each non-abstaining method, daily MAE is computed only when the block contains at least 12 observed targets. We average scored block MAEs within station and then equally weight the 12 stations; repeated injected seeds are summarized at the station level before calculating the panel mean. The paired difference is relative to static in $\mu$g/m$^3$. Regret uses the hindsight best daily candidate, and block harm is the fraction of scored blocks with greater MAE than static. Selective forecasts have different acceptance denominators; their export aggregates contain zero placeholders for undefined regret, delta and harm, so they are excluded from matched-method rankings. The natural, temporal one-hour comparison is the main descriptive endpoint, distinct from the frozen classification endpoint. For its paired difference we use 10,000 synchronized circular moving-block bootstrap replicates, following the dependent-data block-resampling principle \citep{kunsch1989block} (14-day blocks, with 7- and 28-day sensitivity); resampling common dates retains aligned dependence across stations and conditions on the already-fitted models and observed collection. Comparisons among the 42 panels remain descriptive, not multiplicity-adjusted tests.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Frozen classification: selection regret versus risk-estimation error}
+
+As shown in Table~\ref{tab:confirmatory}, TMR decreases mean regret from 0.004167 for static selection to 0.002230, a 46.5\% reduction. Across 100 dataset--scenario blocks, TMR improves 71, worsens 16 and ties 13. The Holm-adjusted paired $p$-value is $2.48\times10^{-10}$ and rank-biserial effect size 0.824. Across all 13 methods, Friedman $\chi^2=296.631$ ($p=2.39\times10^{-56}$). Conditional replay has a lower point estimate (0.002146) and stabilized IPW is competitive; neither differs significantly from TMR after Holm correction. The result supports a simple decision rule relative to static selection, not superiority over every alternative.
+
+% FULL PRIMARY TABLE
+\begin{table}[htbp]
+\centering
+\caption{Frozen confirmatory benchmark (2,000 target environments per method). Lower regret and risk MAE are better; higher oracle hit rate is better.}
+\label{tab:confirmatory}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Method & Mean regret & 95\% CI & Oracle hit & Risk MAE \\
+\midrule
+Conditional replay & 0.002146 & [0.001908, 0.002411] & 69.50\% & 0.025569 \\
+\textbf{TMR (primary)} & 0.002230 & [0.001988, 0.002485] & 69.15\% & 0.024211 \\
+Stabilized IPW & 0.002532 & [0.002230, 0.002851] & \textbf{70.20\%} & 0.016427 \\
+OR + replay blend & 0.002676 & [0.002401, 0.002973] & 67.25\% & 0.018209 \\
+Conservative Robust-MCARE & 0.002756 & [0.002476, 0.003070] & 66.00\% & 0.018152 \\
+Robust-MCARE & 0.002896 & [0.002605, 0.003220] & 66.50\% & 0.018152 \\
+IPW & 0.003125 & [0.002796, 0.003472] & 66.35\% & \textbf{0.015865} \\
+SWITCH-DR & 0.003757 & [0.003420, 0.004106] & 61.05\% & 0.019721 \\
+Outcome regression & 0.003830 & [0.003494, 0.004210] & 61.60\% & 0.019446 \\
+SDR-MCARE & 0.003908 & [0.003547, 0.004282] & 61.10\% & 0.019545 \\
+Best static source & 0.004167 & [0.003675, 0.004679] & 60.80\% & -- \\
+Raw DR-MCARE & 0.006870 & [0.006330, 0.007465] & 51.00\% & 0.022931 \\
+Fingerprint-kNN LODO & 0.018572 & [0.017508, 0.019705] & 27.15\% & -- \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize TMR was fixed before the confirmatory matrix. Bold secondary values denote column bests, not significance groups.
+
+\end{table}
+
+Figure~\ref{fig:ranking} compares action-order fidelity. Mean Spearman and Kendall correlations between estimated and realized action risks are 0.776 and 0.703 for TMR (medians 0.90 and 0.80), with 85.17\% pairwise action-order preservation and 69.15\% oracle hit rate. Ordinary IPW attains the smallest risk-estimation MAE (0.015865 compared with 0.024211 for TMR), yet its selected-action regret is larger (0.003125). Stabilized IPW has the highest hit rate (70.20\%), illustrating that a correct-hit count also omits the magnitude of losses when the selected action is wrong. Raw DR-MCARE has regret 0.006870, significantly worse than TMR; this is consistent with nuisance estimation and transport sensitivity, not a refutation of double robustness under its assumptions. The distinction between risk calibration and decision quality is central to interpreting the method.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.91\linewidth]{fig4_ranking_accuracy.png}
+\caption{Pairwise action-order fidelity in the frozen benchmark.}
+\label{fig:ranking}
+\end{figure}
+
+
+\subsection{Heterogeneity across datasets and deployment conditions}
+
+The whole-dataset sensitivity analysis shows improvement on nine frozen datasets and a tie on Electricity (Fig.~\ref{fig:dataset_sensitivity}A). The equal-dataset difference is $-0.001937$ (exploratory 95\% interval $[-0.003730,-0.000732]$; sign-flip $p=0.003906$). Leave-one-dataset-out means range from $-0.002152$ to $-0.001142$. Nonetheless, 181 individual environments (9.05\%) are harmed relative to static, 373 improve and 1,446 tie. The 95th percentile of the paired difference is 0.003667 and the largest increase is 0.059573. Aggregate reduction therefore does not imply that switching is beneficial in an arbitrary target batch. Table~\ref{tab:datasets} gives the per-dataset contrasts.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{fig12_dataset_sensitivity.pdf}
+\caption{Dataset-level paired differences in regret (TMR minus static) in (A) the frozen classification study and (B) the separate 324-environment transfer study. Negative values favor replay. The panels are not pooled; dataset families can overlap across protocols.}
+\label{fig:dataset_sensitivity}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset-level regret for the frozen static baseline and TMR.}
+\label{tab:datasets}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Dataset & Static regret & TMR regret & Reduction \\
+\midrule
+Adult & 0.000096 & 0.000063 & 33.6\% \\
+Blood Transfusion & 0.005518 & 0.004292 & 22.2\% \\
+Breast Cancer & 0.001949 & 0.000114 & 94.2\% \\
+Credit-G & 0.005411 & 0.004629 & 14.4\% \\
+Diabetes & 0.007228 & 0.004578 & 36.7\% \\
+Digits Binary & 0.004797 & 0.002635 & 45.1\% \\
+Electricity & 0.000000 & 0.000000 & 0.0\% \\
+Phoneme & 0.001751 & 0.001475 & 15.8\% \\
+Spambase & 0.002931 & 0.001616 & 44.9\% \\
+Wine Binary & 0.011983 & 0.002896 & 75.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The scenario-level reductions in static regret are: block-MAR-30, 48.4\%; MAR-10, 29.0\%; MAR-30, 35.4\%; MAR-50, 57.9\%; MAR-flip-30, 46.3\%; MCAR-10, 10.3\%; MCAR-30, 58.3\%; MCAR-50, 54.1\%; mixed-30, 58.5\%; MNAR-30 stress, 38.4\%. This empirical scenario comparison is not a set of independent confirmatory tests.
+
+
+
+
+Controlled auxiliaries support decision usefulness across several changes in observation process (Table~\ref{tab:aux}). At overlap strength 1.5, TMR reduces regret by 63.2\% relative to static, while at strength 2.0 its advantage is smaller (33.8\%). Raw DR regret reaches 0.019769 at the strongest shift, and stabilized IPW remains competitive at 0.007378. The corresponding domain-classifier AUC rises from 0.50 to approximately 0.89 as the stress increases (Fig.~\ref{fig:overlap}). Natural missingness, no-covariate-shift and dynamic sequences also favor replay on average; conditional replay and stabilized IPW achieve lower regret in the dynamic study. These settings use archived auxiliary results, not new tests in the confirmatory family.
+
+\begin{table}[t]
+\centering\small
+\caption{Selected matched auxiliary contrasts. Each row is a separate protocol or setting; no pooled effect or new significance test is reported.}
+\label{tab:aux}
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule Study & Static & TMR & Reduction (\%)\\
+\midrule
+Natural missingness & .011950 & .002515 & 79.0\\
+No covariate shift & .001294 & .000810 & 37.4\\
+Dynamic sequences & .003707 & .002459 & 33.7\\
+Overlap strength 1.5 & .014284 & .005262 & 63.2\\
+Overlap strength 2.0 & .010408 & .006886 & 33.8\\
+Seven-action portfolio & .011368 & .005601 & 50.7\\
+Observed heart-disease site shift & .031631 & .028060 & 11.3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.90\linewidth]{fig5_overlap_stress.png}
+\caption{Overlap stress across 500 settings. Domain-classifier AUC rises from 0.50 to approximately 0.89.}
+\label{fig:overlap}
+\end{figure}
+
+
+The matched seven-action experiment gives 50.7\% lower regret for TMR than static (0.005601 versus 0.011368); the full selector comparison is reported in Table~\ref{tab:sevenaction}. Conditional replay and the mask-IPW proxy differ from the comparators in the frozen design, so this study is descriptive.
+\begin{table}[htbp]
+\centering
+\caption{Matched seven-action evaluation; 600 target environments per selector. Mean oracle-action regret is lower-is-better. Correct-action hit rate is secondary. This protocol is \emph{not} pooled with the frozen five-action matrix.}
+\label{tab:sevenaction}
+\small
+\begin{tabular}{lrr}
+\toprule
+Selector & Mean regret & Oracle hit \\
+\midrule
+TMR (unconditional) & 0.005601 & 50.00\% \\
+OR--TMR blend & 0.006227 & 48.67\% \\
+Conditional replay & 0.008854 & 41.83\% \\
+Static source & 0.011368 & 36.83\% \\
+Mask-IPW proxy & 0.012022 & 36.17\% \\
+Mask-stratified & 0.016891 & 24.83\% \\
+Random control & 0.019356 & 17.33\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Replay budget, empirical risk coverage and transport}
+The calibration-budget comparison decreases average regret from 0.012142 at $B=1$ to 0.004968 at $B=10$ across 360 settings (Fig.~\ref{fig:budget}); the result does not establish monotone gains for every dataset or measure deployment-only runtime.
+\begin{figure}[htbp]
+\centering\includegraphics[width=.88\linewidth]{fig9_nb06_budget.png}
+\caption{Replay-budget sensitivity over 360 settings. Mean regrets for $B=1,3,10$ are 0.012142, 0.006103, 0.004968; hit rates are 45.00\%, 61.67\%, 66.67\%. Error bars are omitted because observations repeat within datasets and seeds.}
+\label{fig:budget}
+\end{figure}
+
+The empirical upper-risk adjustment is obtained from residuals in all but one dataset, then evaluated on the held-out dataset. At the 5\% residual tail (Fig.~\ref{fig:coverage}), observed coverage is 95.8\% for TMR and 96.95\% for conditional replay; earlier within-dataset risk-bound variants nearly always abstained at strict thresholds. These observations are not exact conformal guarantees under arbitrary shift, because formal guarantees rely on exchangeability or density-ratio conditions \citep{tibshirani2019conformal,laghuvarapu2026kmmcp}.
+\begin{figure}[htbp]
+\centering\includegraphics[width=.90\linewidth]{fig6_lodo_coverage.png}
+\caption{Empirical leave-one-dataset-out upper-risk coverage, not prospective safety certification.}
+\label{fig:coverage}
+\end{figure}
+
+For the 12 observed heart-disease site pairs, the mean regret comparison favors replay (Table~\ref{tab:aux}), but the site differences are not a causal missingness-policy experiment. The published DAMS linear underreporting reference reduces mean squared error against source OLS \citep{zhou2023dams}; its task differs and is not inserted into the heterogeneous-action regret ranking. An official MA-Learn environment was inspected, but no valid locked numerical comparison resulted \citep{stempfle2025malearn}.
+
+By construction, the contextual transport law recovers the population target joint distribution to floating-point tolerance. Marginal replay has mean maximum population risk error 0.085322 and mean population regret 0.039907 over the 27 settings. Across 2,700 replicates, the respective contextual/marginal finite-sample mean regrets are 0.000961/0.040887, and mean maximum risk errors are 0.022451/0.096208. The population error and regret inequalities hold numerically in every setting. The original archived simulation yields 0.000953/0.040713 finite-sample regret. This agreement confirms numerical reproduction of the constructed law. The conditional invariance and overlap assumptions are satisfied by design; the diagnostic does not establish their empirical validity for real deployments.
+
+
+\subsection{Transfer to public classification datasets}
+
+The six-dataset transfer study does not establish an aggregate advantage for replay: mean regret is only 3.1\% lower than static. Three datasets improve and three deteriorate (Fig.~\ref{fig:dataset_sensitivity}B). Table~\ref{tab:q1selector} compares the principal selectors; Table~\ref{tab:q1predictor} separately reports unequal end-to-end systems.
+\begin{table}[htbp]
+\centering
+\caption{Post-confirmatory 324-environment, six-dataset selector study. Mean oracle-action regret is lower-is-better. The six dataset families, not the 324 repeated environments, are the unit for cross-dataset sensitivity analysis. Adapted fingerprint methods are \emph{not} official MissingFPS implementations.}
+\label{tab:q1selector}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Selector & Mean regret & Oracle-action hit \\
+\midrule
+OR--TMR blend & \textbf{0.004648} & 36.73\% \\
+Conservative residual LODO & 0.005250 & 35.19\% \\
+Unconditional TMR & 0.005358 & 34.88\% \\
+Static source selection & 0.005527 & 31.17\% \\
+Fingerprint-kNN15 LODO adaptation & 0.010150 & 17.59\% \\
+Ridge meta-selector LODO & 0.011618 & 16.05\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+The equal-dataset TMR-minus-static contrast is $-0.000169$ (95\% exploratory interval $[-0.001850,0.001405]$; sign-flip $p=0.84375$); the OR--TMR blend minus TMR contrast is $-0.000710$ ($[-0.001464,0.000135]$; $p=0.21875$). The blend improves four datasets over static; unconditional TMR improves three. The conservative residual rule changes four decisions, with two improvements and two harms. A separate partially overlapping 162-case end-to-end comparison includes CatBoost \citep{prokhorenkova2018catboost} and LightGBM \citep{ke2017lightgbm}; it has different pipelines and training procedures and is not a matched selector benchmark.
+\begin{table}[htbp]
+\centering
+\caption{Post-confirmatory end-to-end predictor comparison (162 environments). These systems were not trained under identical action-selection tasks.}
+\label{tab:q1predictor}
+\footnotesize
+\begin{tabular}{lc}
+\toprule
+Prediction system & Mean Brier score \\
+\midrule
+TMR-selected pipeline & \textbf{0.119279} \\
+CatBoost & 0.124180 \\
+LightGBM & 0.138178 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The adapted historical fingerprint and ridge selectors perform worse on average. The released-component adaptation of MissingFPS also yields higher regret on the two matched panels (Table~\ref{tab:upstream_knn}).
+\begin{table}[htbp]
+\centering\small
+\caption{Matched upstream component adaptation. Regrets are environment-weighted; the last column is the equal-family or equal-dataset regret difference relative to TMR.}
+\label{tab:upstream_knn}
+\begin{tabularx}{\linewidth}{Xrrrr}
+\toprule
+Panel & Static & TMR & Upstream kNN & Cluster difference\\
+\midrule
+Transfer (324) & 0.005527 & 0.005358 & 0.011544 & +0.006186 \\
+V4 binary, observed (960) & 0.009639 & 0.008158 & 0.012474 & +0.004751 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Whole-cluster intervals for component minus TMR are $[0.001906,0.010643]$ and $[0.002251,0.007403]$ in the 324-setting transfer and observed V4 panels, respectively. The full clinical training data, feature extraction and significance weighting were not reproduced.
+
+
+\subsection{Retrospective switching margins}
+Conservative decisions trade away some switching opportunity for fewer harmful changes. In the frozen grid, imposing a 0.005 replay margin reduces the fraction of harmful environments from 9.05\% to 0.95\%, with mean regret 0.002377 rather than 0.002230. Table~\ref{tab:margin} reports the retrospective sensitivity; Table~\ref{tab:transfer_margin} reports the carried-forward margin, and Fig.~\ref{fig:margin_transfer} illustrates the regret--harm trade-off. No prospective calibration or zero-risk guarantee is established.
+\begin{table}[htbp]
+\centering
+\caption{Post hoc switching-margin sensitivity on 2,000 historical environments. Harm and improvement are measured against static selection over all environments, not only switched cases.}
+\label{tab:margin}
+\begin{tabular}{rrrrr}
+\toprule
+Margin & Switch (\%) & Mean regret & Harm (\%) & Improve (\%) \\
+\midrule
+0 & 27.70 & 0.002230 & 9.05 & 18.65 \\
+0.001 & 19.55 & 0.002182 & 5.45 & 14.10 \\
+0.0025 & 14.00 & 0.002213 & 3.15 & 10.85 \\
+0.005 & 8.10 & 0.002377 & 0.95 & 7.15 \\
+0.010 & 3.80 & 0.002747 & 0.20 & 3.60 \\
+0.020 & 1.60 & 0.003272 & 0.00 & 1.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+At 0.020 no harm was observed in the recorded 2,000 settings; this is not proof that future harm is absent. At 0.005, the 324-case panel changes 127 rather than 198 decisions, with 54 rather than 89 harmed. Its equal-dataset margin-minus-static difference is $-0.000266$ (interval $[-0.001716,0.001010]$). In the 960 observed V4 non-MNAR binary settings, switches drop from 457 to 186 and harm from 196 to 68; the equal-family margin-minus-static difference is $-0.001635$ (interval $[-0.002750,-0.000766]$), compared with $-0.001647$ for unconditional TMR. Resampling 20,000 times across six or seven clusters is descriptive and V4 is incomplete. On 24 original Beijing station--quarters (Aotizhongxin, Changping, Dingling), the margin switches once and harms none, but forfeits some regret reduction. The area belongs to a single collection family and does not support an independent region interval.
+\begin{table}[htbp]
+\centering\small
+\caption{Transfer of the fixed 0.005 switching margin. All entries use environment-weighted means and percentages; static regret is shown for context.}
+\label{tab:transfer_margin}
+\begin{tabularx}{\linewidth}{Xrrrrr}
+\toprule
+Panel (environments) & Static & TMR & Margin & Harm TMR & Harm margin \\
+& regret & regret & regret & (\%) & (\%)\\
+\midrule
+Transfer (324) & 0.00553 & 0.00536 & 0.00526 & 27.47 & 16.67 \\
+V4 binary, observed (960) & 0.00964 & 0.00816 & 0.00813 & 20.42 & 7.08 \\
+V4 site--quarter (24) & 0.01710 & 0.01480 & 0.01664 & 12.50 & 0.00 \\
+V4 multiclass (150) & 0.02079 & 0.00665 & 0.00744 & 10.00 & 4.00 \\
+V4 regression (300) & 0.00474 & 0.00288 & 0.00311 & 11.33 & 4.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{fig13_margin_transfer.pdf}
+\caption{Trade-off between harmful changes and average regret for retrospective margins on three binary protocols. The fixed carried-forward 0.005 margin is shown by the vertical dotted line. The static comparator is indicated in the regret panels.}
+\label{fig:margin_transfer}
+\end{figure}
+
+\subsection{Expanded coverage and versioned recovery}
+Data retrieval failures leave the V4 matrix of development, held-out binary, multiclass, regression and observational settings incomplete (Table~\ref{tab:coverage_v4}). On the 960 observed non-MNAR binary settings, grouped into seven families (rice and raisin share one), equal-family regrets are 0.010398 (static), 0.008751 (TMR), 0.008301 (OR--TMR), 0.007953 (outcome regression), 0.008773 (development-only adaptive). Adaptive minus TMR is $+0.000023$ with family bootstrap interval $[-0.000167,0.000288]$. Missing settings cannot be treated as zero regret. V5 public-data retrieval was likewise unsuccessful in the original run.
+\begin{table}[htbp]
+\centering
+\caption{Coverage of the expanded protocol. The binary, multiclass and regression gates were not met because six dataset retrievals failed.}
+\label{tab:coverage_v4}
+\begin{tabular}{lrr}
+\toprule
+Phase & Observed & Planned\\
+\midrule
+Development & 360 & 360\\
+Held-out binary & 1,200 & 1,650\\
+Multiclass & 150 & 300\\
+Regression & 300 & 375\\
+Observational site--quarter & 24 & 24\\
+\midrule
+Total & 2,034 & 2,709\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Versioned V4 completes 675 settings on six dataset families and versioned V5 completes 1,836 (1,620 main and 216 stress) on 14 families. These counts do not close the original acquisition or runtime gates. Excluding MNAR leaves 540/675 and 1,296/1,620 main settings; the 216 stress cases remain separate. Tables~\ref{tab:recovery_v4} and \ref{tab:recovery_v5} show the eligible per-dataset mean regrets. All 2,511 recovery choice hashes and risk/selection records pass the archived consistency audit.
+\begin{table}[htbp]
+\centering\small
+\caption{Versioned V4 recovery: mean regret on non-MNAR settings. $n$ gives evaluated/generated settings. Multi. denotes multiclass and Reg. regression; OR is outcome regression.}
+\label{tab:recovery_v4}
+\begin{tabularx}{\linewidth}{Xlrrrrr}
+\toprule
+Dataset & Task & $n$ & Static & TMR & Adaptive & OR\\
+\midrule
+climate crashes & Binary & 120/150 & 0.00855 & 0.00730 & 0.00667 & 0.00796 \\
+qsar biodeg & Binary & 120/150 & 0.00731 & 0.00259 & 0.00222 & 0.00570 \\
+seismic bumps & Binary & 120/150 & 0.00364 & 0.00359 & 0.00378 & 0.00345 \\
+seeds & Multi. & 60/75 & 0.01459 & 0.01114 & 0.01047 & 0.01209 \\
+sensorless drive & Multi. & 60/75 & 0.00168 & 0.00018 & 0.00001 & 0.00038 \\
+yacht & Reg. & 60/75 & 0.01784 & 0.00486 & 0.00454 & 0.00497 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{table}[htbp]
+\centering\small
+\caption{Versioned V5 recovery: non-MNAR main-grid mean regret. $n$ gives evaluated/generated settings. Multi. denotes multiclass and Reg. regression. The 216 stress settings are separate.}
+\label{tab:recovery_v5}
+\begin{tabularx}{\linewidth}{Xlrrrrr}
+\toprule
+Dataset & Task & $n$ & Static & TMR & Adaptive & Paired gate\\
+\midrule
+Bioresponse & Binary & 120/150 & 0.00672 & 0.00262 & 0.00254 & 0.00672 \\
+churn & Binary & 120/150 & 0.00308 & 0.00251 & 0.00222 & 0.00308 \\
+credit-approval & Binary & 120/150 & 0.01613 & 0.01097 & 0.01106 & 0.01585 \\
+madelon & Binary & 120/150 & 0.00423 & 0.00317 & 0.00290 & 0.00423 \\
+sick & Binary & 120/150 & 0.00243 & 0.00199 & 0.00185 & 0.00243 \\
+wilt & Binary & 120/150 & 0.00249 & 0.00201 & 0.00195 & 0.00249 \\
+letter & Multi. & 72/90 & 0.00053 & 0.00036 & 0.00009 & 0.00053 \\
+satimage & Multi. & 72/90 & 0.00155 & 0.00121 & 0.00109 & 0.00155 \\
+steel-plates-fault & Multi. & 72/90 & 0.00041 & 0.00041 & 0.00041 & 0.00041 \\
+vehicle & Multi. & 72/90 & 0.01377 & 0.00779 & 0.00696 & 0.01377 \\
+cpu-act & Reg. & 72/90 & 0.00408 & 0.00179 & 0.00124 & 0.00408 \\
+elevators & Reg. & 72/90 & 0.01108 & 0.00377 & 0.00335 & 0.00960 \\
+sulfur & Reg. & 72/90 & 0.01029 & 0.01005 & 0.01040 & 0.01029 \\
+superconduct & Reg. & 72/90 & 0.01084 & 0.00348 & 0.00088 & 0.00757 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+In V5, equal-dataset means for static, TMR, adaptive and paired gate are 0.005847/0.003877/0.003753/0.005801 for binary, 0.004066/0.002443/0.002137/0.004066 for multiclass, and 0.009071/0.004771/0.003968/0.007884 for regression. The binary TMR-minus-static interval across six datasets (20,000 resamples) is $[-0.003536,-0.000581]$ around $-0.001970$; gate-minus-TMR is $+0.001923$ with $[0.000581,0.003396]$. The gate sacrifices most of the observed replay benefit (Fig.~\ref{fig:v5_recovery}). These results are descriptive and losses are not pooled.
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{fig14_v5_recovery.pdf}
+\caption{Versioned V5 non-MNAR mean regret differences by task and dataset. No pooling across loss families.}\label{fig:v5_recovery}
+\end{figure}
+
+
+\subsection{Additional natural station-quarter evidence}
+\begin{table}[htbp]
+\centering\small
+\caption{Additional chronological station-quarter evaluation. Mean oracle regret on the natural-missingness station--quarters; harm is the number of environments with higher regret than static selection. All stations share one data collection.}
+\label{tab:temporal_recovery}
+\begin{tabularx}{\linewidth}{Xrrrrrr}
+\toprule
+Station & $n$ & Static & TMR & Margin & TMR harm & Margin harm \\
+\midrule
+Dongsi & 8 & 0.00576 & 0.00675 & 0.00600 & 3 & 1 \\
+Guanyuan & 8 & 0.01141 & 0.01031 & 0.01141 & 2 & 0 \\
+Tiantan & 8 & 0.00864 & 0.00864 & 0.00864 & 0 & 0 \\
+All (one family) & 24 & 0.00860 & 0.00857 & 0.00868 & 5 & 1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+In Table~\ref{tab:temporal_recovery}, TMR switches eight times and the margin once; harm counts are five and one. Mean regret is 0.008605 static, 0.008566 TMR and 0.008684 margin. This is a descriptive chronological check, not independent collection validation.
+
+
+\subsection{AirGuard: natural forecasting and short-horizon stress}
+\label{sec:airguard_results}
+
+All 1,368 planned Beijing settings completed, yielding 23,256 setting--method records and 714 complete panel--method summaries. Reaggregation from the recorded setting metrics reproduces panel MAE. Independent verification of 48 output-file hashes for the 12 primary settings and recomputation from their hourly prediction traces yield a largest daily MAE discrepancy of $6.84\times10^{-6}$~$\mu$g/m$^3$. This is an arithmetic and primary-trace audit, not independent model refitting or full raw-archive verification.
+
+The completion ledger records 1,135 verified pre-migration receipts and 233 post-resume completions with an empty terminal failure list. The recorded runtime is Python 3.13.18, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, SciPy 1.16.3 and PyTorch 2.14.1 with CUDA 13.0 on a Tesla T4.
+
+
+Under natural missingness for the temporal one-hour forecast, TMR increases MAE by 0.1501~$\mu$g/m$^3$ (0.98\%) relative to static and worsens station-mean MAE at all 12 stations (Table~\ref{tab:airguard_primary}). The synchronized 14-day block interval is $[0.044,0.269]$; 7- and 28-day block intervals are $[0.053,0.259]$ and $[0.042,0.278]$. The margin reduces the estimated deterioration to 0.0099, with an interval spanning zero. Fixed median HGB has the lowest MAE on this panel, but its interval versus the static native-HGB pipeline also includes zero. These findings do not support replay as the default under natural one-hour missingness.
+
+For margin versus static, the 7-, 14- and 28-day block intervals are $[-0.032351,0.046798]$, $[-0.032055,0.045700]$ and $[-0.032021,0.046953]$~$\mu$g/m$^3$. An exploratory station-only resampling of paired station means yields $[0.102558,0.209174]$ for TMR and $[-0.009230,0.027349]$ for the margin; this alternative ignores spatial dependence. Natural missingness was evaluated once, and no seed-refit variation is quantified.
+
+
+\begin{table}[htbp]
+\centering
+\caption{AirGuard primary natural temporal one-hour panel (12 stations). MAE and paired delta in $\mu$g/m$^3$; lower is better. Intervals use synchronized 14-day date blocks, conditional on fitted models.}
+\label{tab:airguard_primary}
+\small
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule
+Method & Station MAE & $\Delta$ vs static & 95\% interval \\
+\midrule
+Static/native HGB & 15.3788 & 0 & -- \\
+TMR & 15.5289 & +0.1501 & [0.044, 0.269] \\
+TMR margin & 15.3886 & +0.0099 & [$-0.032$, 0.046] \\
+Fixed median HGB & 15.3648 & $-0.0140$ & [$-0.063$, 0.032] \\
+Fixed robust HGB & 15.5972 & +0.2184 & [0.137, 0.306] \\
+Fixed mask MLP & 15.7932 & +0.4144 & [0.103, 0.794] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+As masking increases, the relative rankings change. With 40\% added random input removals, TMR reduces MAE by 22.24\% geographically at one hour, 14.84\% temporally at one hour, and 12.79\% temporally at six hours (Tables~\ref{tab:air_temporal} and \ref{tab:air_geographic}). With the same removals at temporal 24 hours, MAE instead rises by 3.92\%. Across all 42 panels, unconditional replay improves on static in 19 (10/14 at 1 h, 9/14 at 6 h, 0/14 at 24 h); the margin improves 22 (12/14, 10/14, 0/14). Both variants achieve at least a 1\% relative improvement in 15 panels. Figure~\ref{fig:airguard_horizons} shows the full horizon-by-scenario pattern. These observations identify a boundary of the tested application; they do not show that horizon alone causes the failure.
+
+\begin{table}[htbp]\centering\small
+\caption{Temporal AirGuard panel MAE ($\mu$g/m$^3$), equally weighted across stations. All 21 panels in this protocol.}
+\label{tab:air_temporal}
+\begin{tabularx}{\linewidth}{rXrrrrr}
+\toprule
+$h$ & Scenario & Static & TMR & Margin & Robust HGB & Mask MLP \\ \midrule
+1 & Natural & 15.379 & 15.529 & 15.389 & 15.597 & 15.793 \\
+1 & Single24 & 15.613 & 15.708 & 15.581 & 15.664 & 15.916 \\
+1 & Joint72 & 17.123 & 16.310 & 16.307 & 16.164 & 16.454 \\
+1 & Extended168 & 19.065 & 16.824 & 16.902 & 16.776 & 16.956 \\
+1 & Blackout24 & 18.248 & 18.672 & 18.378 & 18.550 & 19.795 \\
+1 & MCAR20 & 19.576 & 18.415 & 18.821 & 17.914 & 23.871 \\
+1 & MCAR40 & 25.948 & 22.097 & 22.278 & 21.471 & 30.382 \\
+\addlinespace
+6 & Natural & 31.506 & 31.693 & 31.473 & 31.878 & 31.351 \\
+6 & Single24 & 31.734 & 31.776 & 31.657 & 31.946 & 31.433 \\
+6 & Joint72 & 33.132 & 32.128 & 32.183 & 32.273 & 31.723 \\
+6 & Extended168 & 34.996 & 32.562 & 32.707 & 32.649 & 32.205 \\
+6 & Blackout24 & 33.932 & 33.796 & 33.825 & 33.651 & 33.408 \\
+6 & MCAR20 & 35.449 & 33.964 & 34.190 & 33.205 & 38.140 \\
+6 & MCAR40 & 41.746 & 36.408 & 36.535 & 35.480 & 42.872 \\
+\addlinespace
+24 & Natural & 52.460 & 53.844 & 53.540 & 54.876 & 52.460 \\
+24 & Single24 & 52.479 & 54.217 & 53.785 & 54.885 & 52.479 \\
+24 & Joint72 & 52.494 & 54.063 & 53.840 & 54.945 & 52.494 \\
+24 & Extended168 & 52.376 & 54.232 & 53.700 & 55.061 & 52.376 \\
+24 & Blackout24 & 52.844 & 54.439 & 54.019 & 55.225 & 52.844 \\
+24 & MCAR20 & 54.010 & 56.135 & 55.886 & 54.799 & 54.010 \\
+24 & MCAR40 & 54.858 & 57.008 & 56.661 & 55.101 & 54.858 \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Geographic AirGuard panel MAE ($\mu$g/m$^3$), equally weighted across stations. All 21 panels in this protocol.}
+\label{tab:air_geographic}
+\begin{tabularx}{\linewidth}{rXrrrrr}
+\toprule
+$h$ & Scenario & Static & TMR & Margin & Robust HGB & Mask MLP \\ \midrule
+1 & Natural & 15.355 & 15.379 & 15.342 & 15.579 & 15.286 \\
+1 & Single24 & 15.590 & 15.571 & 15.519 & 15.650 & 15.407 \\
+1 & Joint72 & 16.964 & 16.169 & 16.222 & 16.167 & 15.972 \\
+1 & Extended168 & 18.798 & 16.752 & 16.823 & 16.795 & 16.562 \\
+1 & Blackout24 & 18.966 & 18.624 & 18.770 & 18.516 & 18.443 \\
+1 & MCAR20 & 21.588 & 18.424 & 18.639 & 18.067 & 23.187 \\
+1 & MCAR40 & 28.801 & 22.397 & 22.463 & 21.884 & 29.433 \\
+\addlinespace
+6 & Natural & 31.975 & 31.973 & 31.976 & 32.027 & 31.968 \\
+6 & Single24 & 32.054 & 32.141 & 32.150 & 32.085 & 32.050 \\
+6 & Joint72 & 32.349 & 32.515 & 32.434 & 32.412 & 32.361 \\
+6 & Extended168 & 32.742 & 32.730 & 32.735 & 32.763 & 32.762 \\
+6 & Blackout24 & 33.953 & 34.146 & 34.123 & 33.765 & 34.248 \\
+6 & MCAR20 & 36.489 & 34.019 & 33.975 & 33.302 & 38.137 \\
+6 & MCAR40 & 40.104 & 36.382 & 36.283 & 35.544 & 42.367 \\
+\addlinespace
+24 & Natural & 53.274 & 53.814 & 53.618 & 54.041 & 52.763 \\
+24 & Single24 & 53.321 & 54.780 & 54.613 & 54.062 & 52.790 \\
+24 & Joint72 & 53.478 & 54.975 & 54.635 & 54.294 & 52.826 \\
+24 & Extended168 & 53.373 & 54.747 & 54.359 & 54.335 & 52.807 \\
+24 & Blackout24 & 53.744 & 54.891 & 54.823 & 54.481 & 53.169 \\
+24 & MCAR20 & 54.292 & 55.711 & 55.662 & 54.219 & 54.132 \\
+24 & MCAR40 & 55.229 & 56.599 & 56.356 & 54.823 & 55.102 \\
+\bottomrule\end{tabularx}\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=.93\linewidth]{fig15_airguard_horizon.pdf}
+\caption{AirGuard evaluation across all 42 panels. Values are the percentage decrease in station-macro MAE relative to static selection (positive favors the replay variant). Each cell equally weights 12 stations. The 24-hour rows show no improvement for either replay variant.}
+\label{fig:airguard_horizons}
+\end{figure}
+
+\subsection{AirGuard: comparison with robust fixed alternatives}
+
+Static selection is the operational reference, but a robust fixed candidate can remain competitive without switching. In the three severe-MCAR short-horizon examples above, fixed robust HGB has lower MAE than replay (21.884, 21.471 and 35.480, respectively). On the complete panel matrix, fixed robust HGB beats TMR in 26/42 panels and fixed mask MLP in 27/42. A simple mask-stratified selector beats it in 28/42, emphasizing the importance of comparing against low-complexity alternatives. Unlike the two replay variants, the fixed mask MLP improves on the static policy in seven of 14 twenty-four-hour panels (Table~\ref{tab:allwins}). The retrospectively best of all seven fixed candidates beats TMR in 41/42 panels; this hindsight comparison is a diagnostic of remaining selection error rather than a practicable online choice. We do not aggregate raw MAEs across horizons or treat these equally weighted panel counts as independent statistical observations.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Matched AirGuard win counts for all 16 non-abstaining methods. Lower MAE by more than $10^{-9}$ defines a win. Horizon counts are out of 14 panels; all other counts are out of 42. The last column counts improvements of at least 1\% over static.}
+\label{tab:allwins}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{Xrrrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Wins vs static by horizon} & \multicolumn{3}{c}{All vs static} & vs TMR & 1\% \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & 1 h & 6 h & 24 h & Win & Tie & Loss & Win & Win \\
+\midrule
+Static & 0 & 0 & 0 & 0 & 42 & 0 & 23 & 0 \\
+TMR & 10 & 9 & 0 & 19 & 0 & 23 & 0 & 15 \\
+TMR margin & 12 & 10 & 0 & 22 & 0 & 20 & 26 & 15 \\
+TMR hysteresis & 11 & 10 & 0 & 21 & 0 & 21 & 34 & 15 \\
+Mask strata & 6 & 10 & 5 & 21 & 7 & 14 & 28 & 10 \\
+Mask threshold & 11 & 8 & 1 & 20 & 0 & 22 & 27 & 15 \\
+Source replay & 7 & 6 & 0 & 13 & 0 & 29 & 3 & 9 \\
+Marginal replay & 9 & 7 & 0 & 16 & 0 & 26 & 17 & 15 \\
+Clean replay & 7 & 6 & 0 & 13 & 0 & 29 & 6 & 9 \\
+Fixed climatology & 0 & 0 & 0 & 0 & 0 & 42 & 3 & 0 \\
+Fixed persistence & 4 & 3 & 0 & 7 & 0 & 35 & 0 & 7 \\
+Fixed median ridge & 0 & 0 & 2 & 2 & 0 & 40 & 6 & 0 \\
+Fixed median HGB & 4 & 8 & 0 & 12 & 0 & 30 & 18 & 9 \\
+Fixed native HGB & 2 & 2 & 0 & 4 & 14 & 24 & 18 & 3 \\
+Fixed robust HGB & 9 & 8 & 2 & 19 & 0 & 23 & 26 & 15 \\
+Fixed mask MLP & 7 & 7 & 7 & 21 & 7 & 14 & 27 & 12 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Discussion}
+
+\subsection{What the evidence establishes}
+
+The frozen classification result shows that target masks can be useful information for ranking predefined interventions. TMR's lower regret despite less accurate absolute risk than IPW is consistent with a decision objective based on relative performance. Both the population factorization and the auxiliary overlap experiments explain why risk correction should not automatically be equated with a better action: structural mismatch is not eliminated by sampling more masks, and nuisance estimators introduce errors that can disturb the ranking. These mechanisms are plausible interpretations of the results, not causal diagnoses of every empirical failure.
+
+The later transfer result tempers this conclusion. TMR's 3.1\% descriptive reduction is too uncertain to establish a general advantage, while the larger frozen reduction is accompanied by a nontrivial tail of harmed environments. Retrospective margins reduce harmful changes at the cost of some adaptation; overly conservative gates can forfeit most of the expected selection benefit. A system must account for the consequences of a wrong switch, the quality of reference support, and the competitiveness of its existing policy rather than treating the replay argmin as mandatory.
+
+The forecasting application makes this issue operationally interpretable. The larger gains under severe short-horizon missingness show that switching can sometimes improve over a source-chosen pipeline. The natural one-hour deterioration, the universal lack of 24-hour improvement across the tested replay panels, and the strong fixed comparators demonstrate why this improvement is conditional. A shift in the predictor's reliance on recently observed measurements is one possible explanation for horizon-dependent behavior, but the study does not isolate that mechanism. A fixed robust predictor, or a mask-only selection rule, should therefore be part of the validation portfolio, consistent with previous work showing that different treatments can be advantageous under different missing-feature conditions \citep{saar2007missing,luengo2012kais}. The application is an offline forecasting evaluation, not an evaluated public-health alert policy.
+
+\subsection{Implications for deployment and future tests}
+
+A deployment could maintain a versioned reference bank, log the current observation process, and use replay risk contrasts alongside overlap and calibration diagnostics. A margin or switching cost can protect against small estimated gaps, and an incumbent policy can be retained when evidence is weak. However, neither the deterministic regret bound nor the empirical coverage diagnostic supplies a certified target-error threshold. Thresholds should be fixed on genuinely separate development data, tested prospectively under realistic acquisition policies, and assessed with delayed outcomes and operational costs. Strong fixed predictors and simple missingness-aware selectors should remain mandatory comparators.
+
+\subsection{Limitations}
+
+\textbf{Transport and identifiability.} Marginal replay discards mask--outcome and mask--context dependence; conditioning requires invariance and support. The MNAR condition is a stress test, not evidence of general MNAR identification. Empirical LODO coverage does not guarantee shift-robust coverage. The reference donor distribution may differ from that of target units, particularly when only complete donors are eligible. 
+
+\textbf{Experimental scope.} The frozen benchmark focuses on five tabular binary-classification pipelines. Several later protocols share dataset families; many shifts are injected and the number of whole-dataset clusters is small. Original V4/V5 execution is incomplete; the separate mirror recoveries use changed source bytes and runtime, so they do not close those gates. Exact historical input snapshots are unavailable. Some historical unsupervised processing is transductive and one inconsistent historical generator case was excluded from a reproducibility audit. The official MA-Learn numerical comparison and complete MissingFPS clinical replication were not executed; adapted proxies and unequal end-to-end predictor comparisons do not establish external algorithm dominance.
+
+\textbf{Forecasting and verification.} The 12 stations belong to one collection also used in earlier station-quarter analyses. Only observed outcomes are scored; constructed outages may not reflect actual sensor failures. The planned US EPA acquisition failed and India validation was not executed. Intervals condition on the fitted portfolios and date sequence and do not quantify refitting or independent-region variation. The full raw output store has not been independently rehashed and models have not been independently retrained. The completed primary-trace and aggregate checks establish internal consistency, not external replication. No live deployment, health consequences or prospective safety guarantee is evaluated.
+
+\section{Conclusion}
+
+RAISE-M treats target missingness as a decision signal for choosing within a fixed predictive portfolio. The frozen benchmark supports lower oracle regret relative to source-static selection; the finite-action analysis clarifies why selection quality and absolute risk estimation need not coincide. Subsequent experiments show that the advantage does not transfer uniformly, and that conservative switching can both reduce harm and suppress useful adaptation. In Beijing forecasting, substantial improvements under severe short-horizon missingness coexist with a negative natural-missingness endpoint, no 24-hour replay gains, and competitive fixed predictors. The appropriate conclusion is conditional utility: replay is a candidate decision mechanism when reference support and validation justify it, not a universally preferred intervention. Future evaluation should establish portable switching criteria and test genuinely independent deployment populations.
+
+\section*{Statements and declarations}
+\subsection*{Data and code availability}
+The private research archive preserves the frozen and post-confirmatory result exports, action risks, recovery source and manifests, scripts, complete AirGuard setting and panel ledgers, primary hourly traces and integrity receipts. The historical exact downloaded data snapshots and complete original runtime are unavailable; separately versioned public mirrors have recorded identities and hashes but are not claimed to match original source bytes. AirGuard's full raw traces remain in the migrated private research store; the primary subset is independently checked. The evaluation design and results document acquisition limitations, versioned recovery procedures and audit scope. A permanent public deposit and reviewer access arrangements are pending joint author confirmation and verification of the relevant data and software terms.
+\subsection*{Ethics approval and consent}
+This work uses existing benchmark data and synthetic scenarios and describes no new participant recruitment. Institutional requirements and dataset-specific terms must be confirmed before submission.
+\subsection*{Funding}
+The corresponding author reports no funding or sponsored compute support. Co-author confirmation is pending.
+\subsection*{Competing interests}
+The corresponding author reports no competing interests. Co-author confirmation is pending.
+\subsection*{Author contributions}
+Individual CRediT roles remain to be verified and approved by both authors.
+\subsection*{Use of AI-assisted tools}
+OpenAI ChatGPT assisted with language editing, code scaffolding/debugging, statistical audit scripts, documentation and consistency review. The authors are responsible for verifying the analytical outputs, source provenance, wording and disclosures before submission.
+\FloatBarrier
+\bibliography{references}
+\end{document}
