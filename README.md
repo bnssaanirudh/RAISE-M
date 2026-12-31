@@ -1,10 +1,14 @@
 # RAISE-M
 **Intervention Selection under Missingness Shift via Target-Mask Replay**
 
-Research reproducibility repository accompanying the author-approved, integrated KAIS manuscript (26 December 2026). Authors: Badampudi Agasthya Anirudh (first and corresponding), Duddu Satya Sai Vishnuvardhan. Both authors confirmed manuscript approval on 27 December 2026. This is a research artifact, not an acceptance or journal submission announcement.
+Research reproducibility repository. The 31 December 2026 revision is prepared for IJMLC; the older integrated KAIS manuscript is retained for historical provenance. Authors: Badampudi Agasthya Anirudh (first and corresponding), Duddu Satya Sai Vishnuvardhan. Both authors confirmed manuscript approval on 27 December 2026. This is a research artifact, not an acceptance or journal submission announcement.
+
+## Current audit and revision
+- [Historical evidence audit and updated aggregate results](paper/ijmlc-audit/README.md): corrected featurewise versus joint-mask replay, partial auxiliary coverage, and reproduced action-risk and forecasting panel statistics. The previous manuscript is a historical artifact, not the version recommended for submission.
+- [Reaggregation script](paper/ijmlc-audit/decision_contrast_audit.py) and [audit results](paper/ijmlc-audit/decision_contrast_audit.json).
 
 ## Evidence
-- [Final manuscript](paper/RAISE-M_KAIS_Final_Manuscript.pdf) — 24 pages, 44 references, 19 tables, 9 figures; LaTeX and bibliography in `paper/`.
+- [Historical KAIS manuscript](paper/RAISE-M_KAIS_Final_Manuscript.pdf) — 24 pages, 44 references, 19 tables, 9 figures; LaTeX and bibliography in `paper/`.
 - `paper/evidence/`: frozen 2,000-environment classification experiment and 1,368 complete AirGuard settings, 23,256 setting-method records and 714 panel-method summaries.
 - `results/historical/`: retained earlier confirmatory, NB06/NB09, external Q1, V4/V5 and supporting evidence. Historical partial and staging artifacts are not additional confirmation.
 - `results/recovery/`: V4/V5 and natural-recovery exports and protocol records; `results/summary/` contains audited aggregate results, including negative results.
