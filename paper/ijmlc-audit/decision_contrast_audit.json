@@ -1,0 +1,27 @@
+{
+  "scope": "Archived action risks and shard summaries, not raw prediction replay or refitting",
+  "contrast_decisions_checked": 12000,
+  "all_regret_bounds_hold": true,
+  "switch_diagnostics": {
+    "0": {
+      "switches": 554,
+      "harmful": 181,
+      "beneficial": 373,
+      "tied": 0
+    },
+    "0.005": {
+      "switches": 162,
+      "harmful": 19,
+      "beneficial": 143,
+      "tied": 0
+    }
+  },
+  "forecast_panel_method_rows": 714,
+  "forecast_panel_values_checked": 2856,
+  "forecast_max_abs_discrepancy": {
+    "macro_station_mae": 2.1316282072803006e-14,
+    "macro_station_delta": 7.105427357601002e-15,
+    "macro_station_regret": 7.105427357601002e-15,
+    "macro_station_harm": 1.1102230246251565e-16
+  }
+}
